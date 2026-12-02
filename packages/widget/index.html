@@ -16,9 +16,8 @@
       /* ═══ Dev "chat" CSS (Learn Up-style): full-screen dialog, bubble
          conversation thread, centered composer. Zero classes: everything
          hangs on data-reco-* (§10.4 base). ═══ */
-      /* embed-exclude-start — @font-face et body : page de dev seulement.
-         L'embed Webflow ne les embarque pas (Montserrat chargé par le
-         site, body ne doit pas écraser la page hôte). */
+      /* embed-exclude-start — @font-face : page de dev seulement,
+         Montserrat est chargé par le site Webflow lui-même. */
       /* Self-hosted Montserrat (dev/Webflow reference — the font files in
          public/fonts must be deployed with the page, like the logo). */
       @font-face {
@@ -45,6 +44,7 @@
         font-weight: 800;
         font-display: swap;
       }
+      /* embed-exclude-end — :root et la suite PARTENT dans l'embed. */
       :root {
         --reco-ink: #15182b;
         --reco-ink-muted: #5c6072;
@@ -78,6 +78,7 @@
         clip: rect(0 0 0 0);
         white-space: nowrap;
       }
+      /* embed-exclude-start — body : fond/typo de la page de démo. */
       body {
         margin: 0;
         font-family: var(--reco-font);

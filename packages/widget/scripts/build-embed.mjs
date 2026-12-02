@@ -71,10 +71,24 @@ if (drifts.length) {
 // Les sections balisées embed-exclude-start/end (font-face dev, body de la
 // page de démo — casserait la page Webflow hôte) ne partent pas dans l'embed.
 const css = (document.querySelector('head style')?.textContent ?? '').replace(
-  /\/\*\s*embed-exclude-start[\s\S]*?\/\*\s*embed-exclude-end\s*\*\//g,
+  /\/\*\s*embed-exclude-start[\s\S]*?embed-exclude-end[\s\S]*?\*\//g,
   ''
 )
 if (!css.trim()) throw new Error('<style> introuvable dans index.html')
+// Les marqueurs mal appairés ne crient pas : ils vident des règles
+// silencieusement (le `:root` des variables a été mangé une fois). Verrou.
+for (const required of [':root', '--reco-primary', '[data-reco-launcher]']) {
+  if (!css.includes(required)) {
+    throw new Error(
+      `CSS incomplet après exclusions — ${required} absent, vérifier les marqueurs embed-exclude`
+    )
+  }
+}
+if (css.includes('font-face') || /(?:^|[;}])\s*body\s*[{]/.test(css)) {
+  throw new Error(
+    'CSS contient font-face ou body — les marqueurs embed-exclude ne couvrent plus ces blocs'
+  )
+}
 
 // Le <dialog> part vide : le script i18n génère [data-reco-labels] à
 // l'exécution — les libellés vivent uniquement dans reco-embed.js.
