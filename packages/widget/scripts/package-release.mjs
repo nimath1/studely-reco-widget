@@ -24,6 +24,12 @@ for (const dir of ['v1', version]) {
   const target = join(site, 'reco', dir)
   mkdirSync(target, { recursive: true })
   copyFileSync(join(root, 'dist', 'reco.js'), join(target, 'reco.js'))
+  // Assets de l'embed Webflow (style + i18n/open-close) : le site les
+  // référence en <link>/<script defer> dans le head custom code — plus
+  // rien d'inline à recoller dans Webflow après une mise à jour.
+  for (const asset of ['reco-embed.css', 'reco-embed.js']) {
+    copyFileSync(join(root, 'dist-embed', asset), join(target, asset))
+  }
 }
 
 // Assets referenced by index.html. The MSW worker (mockServiceWorker.js)
@@ -31,4 +37,6 @@ for (const dir of ['v1', version]) {
 cpSync(join(root, 'public', 'fonts'), join(site, 'fonts'), { recursive: true })
 copyFileSync(join(root, 'public', 'studely-brand.jpg'), join(site, 'studely-brand.jpg'))
 
-console.log(`dist-site: reco/v1/reco.js + reco/${version}/reco.js + fonts + logo`)
+console.log(
+  `dist-site: reco/v1/ + reco/${version}/ (reco.js, reco-embed.css, reco-embed.js) + fonts + logo`
+)

@@ -50,43 +50,44 @@ bootstrap scanne le DOM à `DOMContentLoaded` et ne fait rien sans widget).
 
 ### Contenu de l'embed
 
-Le markup du widget (header, fil, composer, templates, launcher) est
-compilé dans `reco.js` et injecté au chargement — il ne se copie **pas**
-dans l'embed. Celui-ci ne contient que quatre blocs, tous présents dans
-`index.html` (source canonique à copier) :
+L'embed Webflow est **généré**, jamais minifié à la main :
 
-```html
-<!-- 1. Conteneur : obligatoirement un <dialog> (ouverture via showModal) -->
-<dialog data-reco-widget data-reco-origin="mexique" data-reco-advisor-url="/mexique#contact">
-  <!-- 2. Libellés : traduits par Webflow Localization (une locale = une
-         version du bloc). Clé absente → texte FR du gabarit conservé. -->
-  <div data-reco-labels hidden>
-    <span data-reco-label="reco.greeting">Bonjour, comment puis-je vous aider ?</span>
-    <!-- … toutes les clés reco.* — liste complète dans index.html … -->
-  </div>
-</dialog>
-
-<!-- 3. Styles : tout le CSS du widget (reco.js n'embarque aucun style).
-        Copier le <style> de index.html — nommage BEM reco-*, RTL inclus. -->
-<style>
-  …
-</style>
-
-<!-- 4. Script inline open/close : showModal, animation de sortie, sync
-       launcher, focus — vit dans la page hôte, pas dans reco.js.
-       Copier le <script> « full-screen open/close » de index.html. -->
-<script>
-  …
-</script>
-
-<!-- 5. Le bundle -->
-<script defer src="https://scripts.studely.com/reco/v1/reco.js"></script>
+```bash
+pnpm --filter @studely/widget embed   # dist-embed/ + snippet copié au presse-papier (macOS)
 ```
 
-Langues : FR et EN passent par Webflow Localization (deux versions du bloc
-`data-reco-labels` + `<html lang>`) ; `data-reco-locale` ne sert que de
-repli si `lang` est absent. RTL : poser `dir="rtl"` sur le conteneur ou la
-page — la feuille `[data-reco-widget][dir="rtl"]` prend le relais.
+Quatre artifacts dans `dist-embed/` :
+
+| Fichier              | Rôle                                                                                              | Destination                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `reco-embed.css`     | style minifié du widget (sans les sections `embed-exclude` d'`index.html` — `@font-face`, `body`) | CDN Vercel `/reco/v1/`, copié par `package-release.mjs` |
+| `reco-embed.js`      | i18n (5 locales) + open/close concaténés, minifiés                                                | CDN Vercel `/reco/v1/`, idem                            |
+| `webflow-head.html`  | `<link>` + `<script defer>` pointant le CDN                                                       | head custom code du projet Webflow — **une fois**       |
+| `webflow-embed.html` | `<dialog>` de configuration + `<noscript>` (~700 caractères)                                      | Code Embed de la page                                   |
+
+Une fois le head en place, une mise à jour du widget = un redéploiement
+Vercel — **plus rien à recoller dans Webflow**. `defer` est obligatoire :
+le script doit s'exécuter après le parsing pour trouver
+`[data-reco-widget]` (dans `<head>`, `currentScript.parentElement` ne
+contient pas le widget — les scripts replient alors leur scope sur
+`document`).
+
+Le build vérifie que les libellés FR d'`index.html` et
+`embed/translations.json` ne divergent pas, et échoue sinon — plus de
+drift silencieux entre la page de dev et la production.
+
+La GitHub Action **Embed Webflow** (`.github/workflows/embed.yml`) régénère
+les artifacts à chaque merge sur `main` touchant `packages/widget/**` et
+peut être relancée manuellement (_Run workflow_).
+
+Sources à éditer pour faire évoluer l'embed : `index.html` (style, dialog,
+noscript, open/close), `embed/translations.json` (textes, toutes langues),
+`embed/i18n-inline.js` (logique de locale).
+
+Langues : le script i18n résout la locale (attribut `data-reco-lang`,
+`?lang=`, `<html lang>`, préfixe de chemin Webflow Localization, repli
+`fr`) et génère le bloc `data-reco-labels` dans la langue active ; RTL
+automatique (`dir="rtl"`) pour l'arabe.
 
 ### Attributs du conteneur
 
