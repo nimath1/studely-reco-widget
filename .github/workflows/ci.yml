@@ -142,7 +142,7 @@ jobs:
       - name: E2E
         run: pnpm --filter @studely/widget test:e2e
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: playwright-results

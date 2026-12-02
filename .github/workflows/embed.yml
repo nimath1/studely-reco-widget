@@ -49,9 +49,17 @@ jobs:
             echo "- \`$f\` — ${SIZE} caractères" >> "$GITHUB_STEP_SUMMARY"
           done
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "\`webflow-head.html\` → head custom code du projet (une fois). \`webflow-embed.html\` → Code Embed de la page. CSS/JS servis par Vercel — plus rien à recoller après une mise à jour." >> "$GITHUB_STEP_SUMMARY"
+          echo "#### Head projet Webflow (une fois)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```html' >> "$GITHUB_STEP_SUMMARY"
+          cat webflow-head.html >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### Code Embed de la page" >> "$GITHUB_STEP_SUMMARY"
+          echo '```html' >> "$GITHUB_STEP_SUMMARY"
+          cat webflow-embed.html >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: webflow-embed
           path: packages/widget/dist-embed/
