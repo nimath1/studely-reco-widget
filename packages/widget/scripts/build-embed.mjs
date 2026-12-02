@@ -6,8 +6,10 @@
  *                       (/reco/v1/), comme reco.js.
  *   reco-embed.js       i18n (5 locales de embed/translations.json) +
  *                       open/close concaténés et minifiés — servi pareil.
- *   webflow-head.html   <link> + <script defer> à coller une fois dans le
- *                       head custom code du projet Webflow.
+ *   webflow-head.html   <link> CSS à coller une fois dans le head custom
+ *                       code du projet Webflow.
+ *   webflow-footer.html <script src> à coller une fois dans le footer
+ *                       custom code du projet Webflow.
  *   webflow-embed.html  <dialog> + <noscript> à coller dans le Code Embed
  *                       de la page. En local (hors CI) copié au presse-papier.
  *
@@ -135,27 +137,27 @@ const jsMin = jsResult.code.trim()
 // Head custom code Webflow : à coller une fois pour le projet entier.
 const headSnippet = `<link rel="stylesheet" href="${CDN_BASE}/reco-embed.css">`
 
-// Code Embed de la page : dialog + noscript + le script applicatif en
-// dernier, SANS defer — exécuté dès que le parser l'atteint, le dialog
-// au-dessus est déjà dans le DOM et currentScript.parentElement contient
-// le widget (scope multi-embed préservé). Le <link> CSS reste dans le head
-// projet : un stylesheet dans body valide mal le HTML et bloque le rendu.
-const bodySnippet = [
-  dialogHtml,
-  noscript,
-  `<script src="${CDN_BASE}/reco-embed.js"></script>`
-].join('\n')
+// Code Embed de la page : configuration seule, quelques centaines de
+// caractères — loin sous la limite des 50 000 de Webflow.
+const bodySnippet = [dialogHtml, noscript].join('\n')
+
+// Footer code Webflow (avant </body>, projet entier, une fois) : à cette
+// position tout le contenu de la page est déjà parsé, le script s'exécute
+// immédiatement sans defer et son scope parent (body) contient le widget.
+const footerSnippet = `<script src="${CDN_BASE}/reco-embed.js"></script>`
 
 mkdirSync(outDir, { recursive: true })
 writeFileSync(join(outDir, 'reco-embed.css'), `${cssMin}\n`)
 writeFileSync(join(outDir, 'reco-embed.js'), `${jsMin}\n`)
 writeFileSync(join(outDir, 'webflow-head.html'), `${headSnippet}\n`)
+writeFileSync(join(outDir, 'webflow-footer.html'), `${footerSnippet}\n`)
 writeFileSync(join(outDir, 'webflow-embed.html'), `${bodySnippet}\n`)
 
 const size = (s) => s.length.toLocaleString('fr-FR')
 console.log(`dist-embed/reco-embed.css    — ${size(cssMin)} caractères`)
 console.log(`dist-embed/reco-embed.js     — ${size(jsMin)} caractères`)
 console.log(`dist-embed/webflow-head.html — head projet, une fois`)
+console.log(`dist-embed/webflow-footer.html — footer projet, une fois`)
 console.log(`dist-embed/webflow-embed.html — ${size(bodySnippet)} caractères, Code Embed page`)
 
 if (!process.env.CI && !process.argv.includes('--no-copy') && process.platform === 'darwin') {

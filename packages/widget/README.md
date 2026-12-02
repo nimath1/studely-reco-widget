@@ -65,13 +65,13 @@ Quatre artifacts dans `dist-embed/` :
 | `webflow-head.html`  | `<link>` + `<script defer>` pointant le CDN                                                       | head custom code du projet Webflow — **une fois**       |
 | `webflow-embed.html` | `<dialog>` de configuration + `<noscript>` (~700 caractères)                                      | Code Embed de la page                                   |
 
-Une fois le head en place, une mise à jour du widget = un redéploiement
-Vercel — **plus rien à recoller dans Webflow**. Le `<script>` applicatif
-termine le Code Embed, sans `defer` : exécuté dès que le parser
-l'atteint, le `<dialog>` au-dessus est déjà dans le DOM et
-`currentScript.parentElement` contient le widget (le scope multi-embed
-est préservé ; deferré depuis `<head>`, le script replierait son scope
-sur `document`).
+Une fois head et footer en place, une mise à jour du widget = un
+redéploiement Vercel — **plus rien à recoller dans Webflow**. Le script
+du footer ne porte pas `defer` : à la fin du `<body>` tout est déjà
+parsé, il s'exécute immédiatement et son scope parent contient le widget
+(deferré depuis `<head>`, il replierait son scope sur `document`). Il se
+charge sur toutes les pages du projet ; sans `[data-reco-widget]` dans la
+page il ne fait rien.
 
 Le build vérifie que les libellés FR d'`index.html` et
 `embed/translations.json` ne divergent pas, et échoue sinon — plus de

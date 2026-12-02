@@ -44,7 +44,7 @@ jobs:
           cd packages/widget/dist-embed
           echo "### Embed Webflow" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          for f in reco-embed.css reco-embed.js webflow-head.html webflow-embed.html; do
+          for f in reco-embed.css reco-embed.js webflow-head.html webflow-footer.html webflow-embed.html; do
             SIZE=$(node -e "console.log(require('node:fs').readFileSync('$f','utf8').length)")
             echo "- \`$f\` — ${SIZE} caractères" >> "$GITHUB_STEP_SUMMARY"
           done
@@ -52,6 +52,11 @@ jobs:
           echo "#### Head projet Webflow (une fois)" >> "$GITHUB_STEP_SUMMARY"
           echo '```html' >> "$GITHUB_STEP_SUMMARY"
           cat webflow-head.html >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### Footer projet Webflow (une fois)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```html' >> "$GITHUB_STEP_SUMMARY"
+          cat webflow-footer.html >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "#### Code Embed de la page" >> "$GITHUB_STEP_SUMMARY"
