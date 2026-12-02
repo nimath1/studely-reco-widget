@@ -66,11 +66,12 @@ Quatre artifacts dans `dist-embed/` :
 | `webflow-embed.html` | `<dialog>` de configuration + `<noscript>` (~700 caractères)                                      | Code Embed de la page                                   |
 
 Une fois le head en place, une mise à jour du widget = un redéploiement
-Vercel — **plus rien à recoller dans Webflow**. `defer` est obligatoire :
-le script doit s'exécuter après le parsing pour trouver
-`[data-reco-widget]` (dans `<head>`, `currentScript.parentElement` ne
-contient pas le widget — les scripts replient alors leur scope sur
-`document`).
+Vercel — **plus rien à recoller dans Webflow**. Le `<script>` applicatif
+termine le Code Embed, sans `defer` : exécuté dès que le parser
+l'atteint, le `<dialog>` au-dessus est déjà dans le DOM et
+`currentScript.parentElement` contient le widget (le scope multi-embed
+est préservé ; deferré depuis `<head>`, le script replierait son scope
+sur `document`).
 
 Le build vérifie que les libellés FR d'`index.html` et
 `embed/translations.json` ne divergent pas, et échoue sinon — plus de

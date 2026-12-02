@@ -133,16 +133,18 @@ const cssMin = cssResult.code.trim()
 const jsMin = jsResult.code.trim()
 
 // Head custom code Webflow : à coller une fois pour le projet entier.
-// defer obligatoire — le script doit s'exécuter après le parsing pour
-// trouver [data-reco-widget] ; reco.js est déjà chargé en defer ailleurs.
-const headSnippet = [
-  `<link rel="stylesheet" href="${CDN_BASE}/reco-embed.css">`,
-  `<script defer src="${CDN_BASE}/reco-embed.js"></script>`
-].join('\n')
+const headSnippet = `<link rel="stylesheet" href="${CDN_BASE}/reco-embed.css">`
 
-// Code Embed de la page : configuration seule, quelques centaines de
-// caractères — loin sous la limite des 50 000 de Webflow.
-const bodySnippet = [dialogHtml, noscript].join('\n')
+// Code Embed de la page : dialog + noscript + le script applicatif en
+// dernier, SANS defer — exécuté dès que le parser l'atteint, le dialog
+// au-dessus est déjà dans le DOM et currentScript.parentElement contient
+// le widget (scope multi-embed préservé). Le <link> CSS reste dans le head
+// projet : un stylesheet dans body valide mal le HTML et bloque le rendu.
+const bodySnippet = [
+  dialogHtml,
+  noscript,
+  `<script src="${CDN_BASE}/reco-embed.js"></script>`
+].join('\n')
 
 mkdirSync(outDir, { recursive: true })
 writeFileSync(join(outDir, 'reco-embed.css'), `${cssMin}\n`)
