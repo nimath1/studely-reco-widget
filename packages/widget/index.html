@@ -1750,10 +1750,11 @@
     <script>
       // Dev only: full-screen open/close via showModal (focus trap, Échap
       // natif) plus launcher aria state. Same attribute mechanism applies
-      // on the Webflow page. Scoped to the script's own parent so several
-      // copies of this embed on one page each drive their own
-      // widget/launcher. Delegated clicks: launcher, close button and
-      // markup are injected by reco.js after this script runs.
+      // on the Webflow page. Multi-widget: several dialog+launcher pairs
+      // can coexist (the responsive footer duplicates its embed in
+      // mobile/desktop variants) — pairing is by DOM proximity, never by
+      // first match. Delegated clicks: launcher, close button and markup
+      // are injected by reco.js after this script runs.
       {
         // Deferré dans <head> (CDN) le parent est le head — hors de
         // l'arbre du body, la délégation de clics n'y capterait rien.
@@ -1766,33 +1767,39 @@
           open: pageLabels.launcherOpen ?? "Ouvrir l'assistant Studely",
           close: pageLabels.launcherClose ?? "Fermer l'assistant Studely"
         }
-        const widget = () => scope.querySelector('[data-reco-widget]')
-        const launcher = () => scope.querySelector('[data-reco-launcher]')
-        // While the modal is open the launcher lives INSIDE the dialog:
-        // page siblings are inert under the top layer, so a launcher left
-        // outside could not toggle closed. On close it is restored right
-        // after the dialog (initial injected contract).
-        let observedComposer = null
+        // Paire dialog↔launcher : au repos le launcher suit son dialog
+        // dans le même conteneur ; modal ouvert il vit DANS le dialog
+        // (les siblings sont inertes sous la top layer) avant d'être
+        // restauré juste après le dialog à la fermeture.
+        const launcherFor = (w) =>
+          w.querySelector('[data-reco-launcher]') ??
+          (w.nextElementSibling?.matches?.('[data-reco-launcher]') ? w.nextElementSibling : null)
+        const widgetFor = (l) =>
+          l.closest('[data-reco-widget]') ??
+          (l.previousElementSibling?.matches?.('[data-reco-widget]') ? l.previousElementSibling : null)
+        // Animation de sortie par widget — deux dialogs peuvent fermer
+        // en même temps sans s'annuler mutuellement.
+        const closing = new WeakMap()
+        const composers = new WeakSet()
         const measureComposer = (w) => {
           const c = w.querySelector('[data-reco-composer]')
           if (!c) return
           w.style.setProperty('--reco-composer-height', `${c.offsetHeight}px`)
-          if (typeof ResizeObserver !== 'undefined' && observedComposer !== c) {
-            observedComposer = c
+          if (typeof ResizeObserver !== 'undefined' && !composers.has(c)) {
+            composers.add(c)
             new ResizeObserver(() => {
               w.style.setProperty('--reco-composer-height', `${c.offsetHeight}px`)
             }).observe(c)
           }
         }
-        const sync = () => {
-          const w = widget()
-          const l = launcher()
-          if (!w || !l) return
+        const sync = (w) => {
+          const l = launcherFor(w)
+          if (!l) return
           const open = w.open === true
           if (open) {
             if (l.parentElement !== w) w.append(l)
             measureComposer(w)
-          } else if (l.parentElement !== scope) {
+          } else if (l.parentElement === w) {
             w.after(l)
           }
           w.toggleAttribute('data-reco-open', open)
@@ -1803,36 +1810,32 @@
         // during the fade, so w.close() fires on finish — one tracked
         // animation, cancelable by a reopen. Reduced motion (or no WAAPI)
         // closes immediately, like before.
-        let closingAnimation = null
-        const finishClose = () => {
-          const w = widget()
-          const l = launcher()
-          if (!w || !l) return
+        const finishClose = (w) => {
+          const l = launcherFor(w)
           if (w.open) w.close()
-          sync()
-          l.focus()
+          sync(w)
+          l?.focus()
         }
-        const setOpen = (open) => {
-          const w = widget()
-          const l = launcher()
-          if (!w || !l) return
+        const setOpen = (open, w) => {
+          const l = launcherFor(w)
+          if (!l) return
           if (open) {
-            closingAnimation?.cancel()
-            closingAnimation = null
+            closing.get(w)?.cancel()
+            closing.delete(w)
             if (!w.open) {
               if (l.parentElement !== w) w.append(l)
               w.showModal()
             }
           } else {
-            if (closingAnimation) return
+            if (closing.has(w)) return
             if (!w.open) {
-              sync()
+              sync(w)
               l.focus()
               return
             }
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
             if (reduced || typeof w.animate !== 'function') {
-              finishClose()
+              finishClose(w)
               return
             }
             const anim = w.animate([{ opacity: getComputedStyle(w).opacity }, { opacity: 0 }], {
@@ -1840,7 +1843,7 @@
               easing: 'ease-out',
               fill: 'forwards'
             })
-            closingAnimation = anim
+            closing.set(w, anim)
             // 'finish' event, not anim.finished: a canceled animation
             // rejects the promise — the listener simply never fires, and
             // cancel() inside clears the forwards fill so a later reopen
@@ -1848,16 +1851,16 @@
             anim.addEventListener(
               'finish',
               () => {
-                if (closingAnimation !== anim) return
-                closingAnimation = null
+                if (closing.get(w) !== anim) return
+                closing.delete(w)
                 anim.cancel()
-                finishClose()
+                finishClose(w)
               },
               { once: true }
             )
             return
           }
-          sync()
+          sync(w)
           // focus() is swallowed for a short window after showModal
           // (the browser applies its own dialog focus step — first
           // focusable: the close button — once click dispatch unwinds).
@@ -1886,50 +1889,53 @@
           setTimeout(focusComposer, 0)
         }
         scope.addEventListener('click', (e) => {
-          const w = widget()
-          if (!w) return
-          const trigger =
-            e.target === w ? w : e.target?.closest?.('[data-reco-launcher], [data-reco-close]')
-          if (!trigger || (scope !== document && !scope.contains(trigger))) return
-          if (trigger === w) {
-            // Desktop panel: a click on the veil around it (the dialog's
-            // ::backdrop reports the dialog itself as target) closes it.
-            const r = w.getBoundingClientRect()
+          const t = e.target
+          if (!(t instanceof Element)) return
+          const trigger = t.closest('[data-reco-launcher], [data-reco-close]')
+          if (trigger) {
+            if (scope !== document && !scope.contains(trigger)) return
+            const w = widgetFor(trigger)
+            if (!w) return
+            if (trigger.dataset.recoLauncher !== undefined) {
+              // While a close animation runs the launcher reopens/cancels.
+              setOpen(!w.open || closing.has(w), w)
+            } else {
+              setOpen(false, w)
+            }
+            return
+          }
+          // Desktop panel: a click on the veil around it (the dialog's
+          // ::backdrop reports the dialog itself as target) closes it.
+          if (t.matches?.('[data-reco-widget]')) {
+            const r = t.getBoundingClientRect()
             const inside =
               e.clientX >= r.left &&
               e.clientX <= r.right &&
               e.clientY >= r.top &&
               e.clientY <= r.bottom
-            if (!inside) setOpen(false)
-            return
-          }
-          if (trigger.dataset.recoLauncher !== undefined) {
-            // While a close animation runs the launcher reopens/cancels.
-            setOpen(!w.open || closingAnimation !== null)
-          } else {
-            setOpen(false)
+            if (!inside) setOpen(false, t)
           }
         })
-        // Échap natif ('cancel') : routed through the animated close when
-        // motion is allowed; reduced motion keeps the native instant close.
-        widget()?.addEventListener('cancel', (event) => {
-          const w = widget()
-          if (!w?.open) return
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-          event.preventDefault()
-          setOpen(false)
-        })
-        // Échap natif ferme le <dialog> modal : resynchronise le launcher.
-        // A stale 'close' event after a rapid reopen (w.open true again)
-        // must not tear the launcher back out of the dialog.
-        widget()?.addEventListener('close', () => {
-          const w = widget()
-          if (!w || w.open) return
-          closingAnimation?.cancel()
-          closingAnimation = null
-          sync()
-          launcher()?.focus()
-        })
+        for (const w of scope.querySelectorAll('[data-reco-widget]')) {
+          // Échap natif ('cancel') : routed through the animated close when
+          // motion is allowed; reduced motion keeps the native instant close.
+          w.addEventListener('cancel', (event) => {
+            if (!w.open) return
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+            event.preventDefault()
+            setOpen(false, w)
+          })
+          // Échap natif ferme le <dialog> modal : resynchronise le launcher.
+          // A stale 'close' event after a rapid reopen (w.open true again)
+          // must not tear the launcher back out of the dialog.
+          w.addEventListener('close', () => {
+            if (w.open) return
+            closing.get(w)?.cancel()
+            closing.delete(w)
+            sync(w)
+            launcherFor(w)?.focus()
+          })
+        }
       }
     </script>
 

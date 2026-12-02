@@ -24,9 +24,11 @@
   // Script deferré dans <head> (CDN) : currentScript.parentElement est le
   // head, qui ne contient pas le widget — repli sur document. Inline dans
   // l'embed : le parent contient le widget et le scope est préservé.
+  // Plusieurs widgets possibles dans la page (footer responsive dupliqué
+  // en variantes mobile/desktop) : tous sont configurés.
   const parent = document.currentScript?.parentElement
   const scope = parent?.querySelector?.('[data-reco-widget]') ? parent : document
-  const widget = scope.querySelector('[data-reco-widget]')
+  const widgets = scope.querySelectorAll('[data-reco-widget]')
 
   // "es-MX" → "es" ; null/vide/inconnu → undefined (jamais de repli ici).
   const matchLocale = (value) => {
@@ -44,7 +46,7 @@
   const pathSegment = location.pathname.split('/')[1] || ''
   const pathLocale = matchLocale(pathSegment)
   const lang =
-    matchLocale(widget?.dataset.recoLang) ||
+    matchLocale(widgets[0]?.dataset.recoLang) ||
     matchLocale(queryLang) ||
     matchLocale(document.documentElement.lang) ||
     pathLocale ||
@@ -58,7 +60,7 @@
 
   window.__recoI18n = { lang, t: labels }
 
-  if (widget) {
+  for (const widget of widgets) {
     widget.lang = lang
     widget.dataset.recoLang = lang
     if (RTL_LOCALES.includes(lang)) {
