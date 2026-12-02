@@ -141,10 +141,14 @@ const headSnippet = `<link rel="stylesheet" href="${CDN_BASE}/reco-embed.css">`
 // caractères — loin sous la limite des 50 000 de Webflow.
 const bodySnippet = [dialogHtml, noscript].join('\n')
 
-// Footer code Webflow (avant </body>, projet entier, une fois) : à cette
-// position tout le contenu de la page est déjà parsé, le script s'exécute
-// immédiatement sans defer et son scope parent (body) contient le widget.
-const footerSnippet = `<script src="${CDN_BASE}/reco-embed.js"></script>`
+// Footer code Webflow (projet entier, une fois) : les deux scripts en
+// defer — reco-embed.js puis reco.js dans cet ordre, exécutés avant
+// DOMContentLoaded quand le bootstrap de reco.js scanne le DOM. Une seule
+// collation : impossible de déployer la page sans le widget lui-même.
+const footerSnippet = [
+  `<script defer src="${CDN_BASE}/reco-embed.js"></script>`,
+  `<script defer src="${CDN_BASE}/reco.js"></script>`
+].join('\n')
 
 mkdirSync(outDir, { recursive: true })
 writeFileSync(join(outDir, 'reco-embed.css'), `${cssMin}\n`)

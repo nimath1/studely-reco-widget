@@ -66,12 +66,11 @@ Quatre artifacts dans `dist-embed/` :
 | `webflow-embed.html` | `<dialog>` de configuration + `<noscript>` (~700 caractères)                                      | Code Embed de la page                                   |
 
 Une fois head et footer en place, une mise à jour du widget = un
-redéploiement Vercel — **plus rien à recoller dans Webflow**. Le script
-du footer ne porte pas `defer` : à la fin du `<body>` tout est déjà
-parsé, il s'exécute immédiatement et son scope parent contient le widget
-(deferré depuis `<head>`, il replierait son scope sur `document`). Il se
-charge sur toutes les pages du projet ; sans `[data-reco-widget]` dans la
-page il ne fait rien.
+redéploiement Vercel — **plus rien à recoller dans Webflow**. Le footer
+charge reco-embed.js puis reco.js en `defer`, dans cet ordre : exécutés
+avant `DOMContentLoaded`, les libellés sont en place quand le bootstrap
+de reco.js scanne le DOM. Ils se chargent sur toutes les pages du projet ;
+sans `[data-reco-widget]` dans la page ils ne font rien.
 
 Le build vérifie que les libellés FR d'`index.html` et
 `embed/translations.json` ne divergent pas, et échoue sinon — plus de
