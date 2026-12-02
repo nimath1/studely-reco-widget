@@ -881,10 +881,10 @@
         margin-top: 12px;
         min-height: 40px;
         padding: 6px 16px;
-        border: 1.5px solid var(--reco-rule);
+        border: 1.5px solid transparent;
         border-radius: 999px;
-        background: var(--reco-paper);
-        color: var(--reco-primary-deep);
+        background: linear-gradient(120deg, var(--reco-primary) 0%, var(--reco-primary-deep) 100%);
+        color: #fff;
         font: inherit;
         font-size: 0.82rem;
         font-weight: 600;
@@ -892,7 +892,7 @@
         cursor: pointer;
       }
       [data-reco-field='actions'] [data-reco-action='advisor']:hover {
-        border-color: var(--reco-primary);
+        background: var(--reco-primary-deep);
       }
       /* Full handoff form inside the thread (API HandoffForm: subject,
          description, identity, phone, departure country). Its card takes
