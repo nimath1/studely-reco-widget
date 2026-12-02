@@ -1,0 +1,58 @@
+name: Embed Webflow
+
+# Génère les assets de l'embed Webflow (reco-embed.css/js minifiés pour le
+# CDN Vercel + snippets head/embed) à chaque merge sur main touchant le
+# widget, et à la demande. L'artifact « webflow-embed » se télécharge depuis
+# le run. Plus de minification à la main ni d'aller-retour vers un outil
+# externe pour les traductions.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/widget/**'
+      - '.github/workflows/embed.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  embed:
+    name: Générer l'embed Webflow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.34.3
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build embed
+        run: pnpm --filter @studely/widget embed
+
+      - name: Tailles dans le résumé du run
+        run: |
+          cd packages/widget/dist-embed
+          echo "### Embed Webflow" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          for f in reco-embed.css reco-embed.js webflow-head.html webflow-embed.html; do
+            SIZE=$(node -e "console.log(require('node:fs').readFileSync('$f','utf8').length)")
+            echo "- \`$f\` — ${SIZE} caractères" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`webflow-head.html\` → head custom code du projet (une fois). \`webflow-embed.html\` → Code Embed de la page. CSS/JS servis par Vercel — plus rien à recoller après une mise à jour." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: webflow-embed
+          path: packages/widget/dist-embed/
+          retention-days: 30

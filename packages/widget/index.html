@@ -16,6 +16,9 @@
       /* ═══ Dev "chat" CSS (Learn Up-style): full-screen dialog, bubble
          conversation thread, centered composer. Zero classes: everything
          hangs on data-reco-* (§10.4 base). ═══ */
+      /* embed-exclude-start — @font-face et body : page de dev seulement.
+         L'embed Webflow ne les embarque pas (Montserrat chargé par le
+         site, body ne doit pas écraser la page hôte). */
       /* Self-hosted Montserrat (dev/Webflow reference — the font files in
          public/fonts must be deployed with the page, like the logo). */
       @font-face {
@@ -82,6 +85,7 @@
         background: linear-gradient(160deg, #e8ecf9 0%, #f4f4f8 60%);
         min-height: 100vh;
       }
+      /* embed-exclude-end */
       /* ── Gabarits et libellés jamais affichés ── */
       [data-reco-template],
       [data-reco-templates],
@@ -881,10 +885,10 @@
         margin-top: 12px;
         min-height: 40px;
         padding: 6px 16px;
-        border: 1.5px solid var(--reco-rule);
+        border: 1.5px solid transparent;
         border-radius: 999px;
-        background: var(--reco-paper);
-        color: var(--reco-primary-deep);
+        background: linear-gradient(120deg, var(--reco-primary) 0%, var(--reco-primary-deep) 100%);
+        color: #fff;
         font: inherit;
         font-size: 0.82rem;
         font-weight: 600;
@@ -892,7 +896,7 @@
         cursor: pointer;
       }
       [data-reco-field='actions'] [data-reco-action='advisor']:hover {
-        border-color: var(--reco-primary);
+        background: var(--reco-primary-deep);
       }
       /* Full handoff form inside the thread (API HandoffForm: subject,
          description, identity, phone, departure country). Its card takes
@@ -1751,10 +1755,16 @@
       // widget/launcher. Delegated clicks: launcher, close button and
       // markup are injected by reco.js after this script runs.
       {
-        const scope = document.currentScript?.parentElement ?? document
+        // Deferré dans <head> (CDN) le parent est le head — hors de
+        // l'arbre du body, la délégation de clics n'y capterait rien.
+        const parentScope = document.currentScript?.parentElement
+        const scope = parentScope?.querySelector?.('[data-reco-widget]') ? parentScope : document
+        // Libellés du launcher : traductions de l'embed si le script i18n
+        // inline les a posées (window.__recoI18n), repli français en dev.
+        const pageLabels = window.__recoI18n?.t ?? {}
         const LABELS = {
-          open: "Ouvrir l'assistant Studely",
-          close: "Fermer l'assistant Studely"
+          open: pageLabels.launcherOpen ?? "Ouvrir l'assistant Studely",
+          close: pageLabels.launcherClose ?? "Fermer l'assistant Studely"
         }
         const widget = () => scope.querySelector('[data-reco-widget]')
         const launcher = () => scope.querySelector('[data-reco-launcher]')
