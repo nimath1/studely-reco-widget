@@ -1,7 +1,7 @@
 FROM node:22-alpine AS build
 RUN corepack enable
 WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/webflow-odoo-sync/package.json packages/webflow-odoo-sync/package.json
 RUN pnpm install --filter @studely/webflow-odoo-sync --frozen-lockfile --ignore-scripts
 COPY packages/webflow-odoo-sync ./packages/webflow-odoo-sync
