@@ -9,7 +9,28 @@ function redact(text: string, secrets: readonly string[]): string {
   for (const secret of secrets) {
     if (secret) output = output.split(secret).join('[redacted]')
   }
-  return output
+  return redactEmails(output)
+}
+
+function isEmailDelimiter(char: string | undefined): boolean {
+  return (
+    char === undefined || /\s/.test(char) || ['"', "'", ',', ';', '<', '>', '(', ')'].includes(char)
+  )
+}
+
+function redactEmails(text: string): string {
+  let output = ''
+  let rest = text
+  for (;;) {
+    const at = rest.indexOf('@')
+    if (at < 0) return output + rest
+    let start = at
+    while (!isEmailDelimiter(rest[start - 1])) start -= 1
+    let end = at + 1
+    while (!isEmailDelimiter(rest[end])) end += 1
+    output += rest.slice(0, start) + '[email-redacted]'
+    rest = rest.slice(end)
+  }
 }
 
 function errorFields(error: unknown): Record<string, unknown> {
