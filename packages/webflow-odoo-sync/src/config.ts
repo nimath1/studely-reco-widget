@@ -70,7 +70,7 @@ function localeMap(env: NodeJS.ProcessEnv): Record<string, string> {
   const entries = Object.entries(parsed)
   if (entries.some(([, value]) => typeof value !== 'string'))
     throw new Error('WEBFLOW_LOCALE_MAP invalide')
-  return Object.fromEntries(entries) as Record<string, string>
+  return Object.fromEntries(entries)
 }
 
 function formNames(env: NodeJS.ProcessEnv): string[] {

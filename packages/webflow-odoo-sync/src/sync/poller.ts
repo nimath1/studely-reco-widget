@@ -135,7 +135,7 @@ async function processSubmission(
   let partnerId: number | null = null
   if (mapped.partner) {
     partnerId = await odoo.findPartnerByEmail(mapped.partner.email)
-    if (partnerId === null) partnerId = await odoo.createPartner(mapped.partner)
+    partnerId ??= await odoo.createPartner(mapped.partner)
   }
 
   const ticketId = await odoo.createTicket({

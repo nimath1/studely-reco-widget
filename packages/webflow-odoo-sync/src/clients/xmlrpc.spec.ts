@@ -39,7 +39,7 @@ describe('callXmlRpc', () => {
       {
         timeoutMs: 1000,
         fetchFn: async (_url, init) => {
-          body = String(init?.body)
+          body = String(init?.body as string)
           return new Response(
             `<?xml version="1.0"?><methodResponse><params><param><value><struct><member><name>ids</name><value><array><data><value><int>1</int></value><value><int>2</int></value></data></array></value></member><member><name>ok</name><value><boolean>1</boolean></value></member></struct></value></param></params></methodResponse>`,
             { status: 200, headers: { 'content-type': 'text/xml' } }

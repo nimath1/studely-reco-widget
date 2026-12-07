@@ -17,7 +17,7 @@ export interface OdooClientConfig {
 }
 
 function idFromCreate(value: unknown, model: string): number {
-  const id = Array.isArray(value) ? value[0] : value
+  const id: unknown = Array.isArray(value) ? (value as unknown[])[0] : value
   if (typeof id !== 'number' || !Number.isInteger(id) || id < 1)
     throw new Error(`Odoo ${model}: id créé invalide`)
   return id

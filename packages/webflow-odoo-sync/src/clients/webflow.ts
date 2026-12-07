@@ -30,8 +30,8 @@ function asSubmission(value: unknown): WebflowSubmission {
     displayName: row.displayName,
     dateSubmitted: row.dateSubmitted,
     formResponse: row.formResponse as Record<string, unknown>,
-    localeId: row.localeId as string | null | undefined,
-    publishedPath: row.publishedPath as string | undefined
+    localeId: row.localeId,
+    publishedPath: row.publishedPath
   }
 }
 

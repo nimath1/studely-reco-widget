@@ -52,6 +52,30 @@ export default defineConfig(
       globals: vitestGlobals
     }
   },
+  // Lint typé pour le package Node, comme dans oquira : projectService
+  // active les règles qui demandent l'inférence TypeScript (nullish
+  // coalescing, floating promises, etc.).
+  ...tseslint.configs.recommendedTypeChecked.map((config) => ({
+    ...config,
+    files: ['packages/webflow-odoo-sync/**/*.ts']
+  })),
+  {
+    files: ['packages/webflow-odoo-sync/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true
+      }
+    }
+  },
+  {
+    // Mocks async sans await et extraction de méthodes pour stubbing :
+    // idiomes de tests, inapplicables tels quels aux specs.
+    files: ['packages/webflow-odoo-sync/**/*.spec.ts'],
+    rules: {
+      '@typescript-eslint/require-await': 'off',
+      '@typescript-eslint/unbound-method': 'off'
+    }
+  },
   {
     files: ['packages/widget/**/*.ts'],
     languageOptions: {

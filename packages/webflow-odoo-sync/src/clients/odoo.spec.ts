@@ -34,7 +34,7 @@ describe('OdooClient', () => {
       params: ['studely', 'integration@example.com', 'api-key', {}]
     })
 
-    const bad = new OdooClient(config, (async () => false) as XmlRpcCaller)
+    const bad = new OdooClient(config, async () => false)
     await expect(bad.authenticate()).rejects.toThrow('authentification')
   })
 
@@ -70,7 +70,7 @@ describe('OdooClient', () => {
     expect(calls[1].params[5]).toEqual([[['email', '=ilike', 'a@example.com']]])
     expect(calls[1].params[6]).toMatchObject({ fields: ['id'], limit: 1 })
 
-    const missing = new OdooClient(config, (async () => []) as XmlRpcCaller)
+    const missing = new OdooClient(config, async () => [])
     ;(missing as unknown as { uid: number }).uid = 1
     await expect(missing.findPartnerByEmail('x@example.com')).resolves.toBeNull()
   })
@@ -105,7 +105,7 @@ describe('OdooClient', () => {
   })
 
   it('accepte un id créé renvoyé en liste par les versions Odoo multi-create', async () => {
-    const client = new OdooClient(config, (async () => [55]) as XmlRpcCaller)
+    const client = new OdooClient(config, async () => [55])
     ;(client as unknown as { uid: number }).uid = 1
     await expect(
       client.createPartner({ name: 'A', email: 'a@example.com', phone: '' })

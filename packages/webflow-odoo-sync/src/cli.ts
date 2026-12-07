@@ -88,13 +88,10 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
 const invokedDirectly =
   process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (invokedDirectly) {
-  main().then(
-    (code) => {
-      process.exitCode = code
-    },
-    (error: unknown) => {
-      process.stderr.write(`${error instanceof Error ? error.message : 'fatal error'}\n`)
-      process.exitCode = 1
-    }
-  )
+  try {
+    process.exitCode = await main()
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : 'fatal error'}\n`)
+    process.exitCode = 1
+  }
 }

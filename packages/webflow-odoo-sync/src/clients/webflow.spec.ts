@@ -13,7 +13,7 @@ describe('WebflowFormsClient', () => {
   it('appelle la pagination v2 avec bearer token et parse les soumissions', async () => {
     let request: { url: string; init: RequestInit | undefined } | undefined
     const client = new WebflowFormsClient(config, async (url, init) => {
-      request = { url: String(url), init }
+      request = { url: (url as URL).href, init }
       return new Response(
         JSON.stringify({
           formSubmissions: [
