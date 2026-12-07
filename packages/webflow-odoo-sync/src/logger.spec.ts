@@ -51,6 +51,16 @@ describe('createLogger', () => {
     expect(chunks[0]).not.toContain('stack')
   })
 
+  it('masque les emails dans les erreurs techniques', () => {
+    const { chunks, stream } = captureStream()
+    const logger = createLogger(stream)
+
+    logger.error('odoo_write_failed', new Error('failure for private@example.com'))
+
+    expect(chunks[0]).toContain('[email-redacted]')
+    expect(chunks[0]).not.toContain('private@example.com')
+  })
+
   it('rédige les secrets présents dans les champs structurés', () => {
     const { chunks, stream } = captureStream()
     const logger = createLogger(stream, ['webflow-token'])
