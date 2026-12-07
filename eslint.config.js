@@ -47,7 +47,7 @@ export default defineConfig(
   },
   ...tseslint.configs.recommended,
   {
-    files: ['packages/widget/**/*.spec.ts'],
+    files: ['packages/**/*.spec.ts'],
     languageOptions: {
       globals: vitestGlobals
     }
@@ -71,6 +71,17 @@ export default defineConfig(
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
       ]
+    }
+  },
+  {
+    files: ['packages/webflow-odoo-sync/**/*.ts'],
+    languageOptions: {
+      globals: globals.node
+    },
+    rules: {
+      // TypeScript vérifie les identifiants dans ce package Node ; no-undef
+      // signale aussi les namespaces de types NodeJS, sans valeur ajoutée.
+      'no-undef': 'off'
     }
   },
   {

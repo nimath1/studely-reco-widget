@@ -65,6 +65,28 @@ importers:
         specifier: ^8.18.0
         version: 8.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
 
+  packages/webflow-odoo-sync:
+    dependencies:
+      saxes:
+        specifier: 6.0.0
+        version: 6.0.0
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.0
+        version: 22.20.0
+      '@vitest/coverage-v8':
+        specifier: 3.2.6
+        version: 3.2.6(vitest@3.2.6(@types/node@22.20.0)(happy-dom@20.11.10)(jiti@2.7.0)(jsdom@30.1.3(@noble/hashes@2.4.0))(lightningcss@1.33.0)(msw@2.15.0(@types/node@22.20.0)(typescript@5.9.3))(terser@5.48.0)(tsx@4.23.13)(yaml@2.9.1))
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.6
+        version: 3.2.6(@types/node@22.20.0)(happy-dom@20.11.10)(jiti@2.7.0)(jsdom@30.1.3(@noble/hashes@2.4.0))(lightningcss@1.33.0)(msw@2.15.0(@types/node@22.20.0)(typescript@5.9.3))(terser@5.48.0)(tsx@4.23.13)(yaml@2.9.1)
+
   packages/widget:
     dependencies:
       marked:
