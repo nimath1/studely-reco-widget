@@ -11,7 +11,11 @@ const config = {
   timeoutMs: 1000
 }
 
-type Call = { url: string; method: string; params: XmlRpcValue[] }
+interface Call {
+  url: string
+  method: string
+  params: XmlRpcValue[]
+}
 
 function rpcReturning(values: unknown[]) {
   const calls: Call[] = []

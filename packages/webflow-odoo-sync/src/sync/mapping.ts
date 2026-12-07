@@ -29,7 +29,7 @@ function extraText(value: unknown): string {
   if (scalar) return scalar
   if (Array.isArray(value) || (value !== null && typeof value === 'object')) {
     const json = JSON.stringify(value)
-    return json === undefined ? '' : json
+    return json ?? ''
   }
   return ''
 }

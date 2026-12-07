@@ -59,6 +59,10 @@ export default defineConfig(
     ...config,
     files: ['packages/webflow-odoo-sync/**/*.ts']
   })),
+  ...tseslint.configs.stylisticTypeChecked.map((config) => ({
+    ...config,
+    files: ['packages/webflow-odoo-sync/**/*.ts']
+  })),
   {
     files: ['packages/webflow-odoo-sync/**/*.ts'],
     languageOptions: {
@@ -73,7 +77,8 @@ export default defineConfig(
     files: ['packages/webflow-odoo-sync/**/*.spec.ts'],
     rules: {
       '@typescript-eslint/require-await': 'off',
-      '@typescript-eslint/unbound-method': 'off'
+      '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/no-empty-function': 'off'
     }
   },
   {

@@ -8,7 +8,8 @@ function required(env: NodeJS.ProcessEnv, key: string): string {
 
 function optional(env: NodeJS.ProcessEnv, key: string, fallback: string): string {
   const value = env[key]?.trim()
-  return value || fallback
+  if (!value) return fallback
+  return value
 }
 
 function parsePositiveInt(raw: string, key: string, maximum = Number.MAX_SAFE_INTEGER): number {
