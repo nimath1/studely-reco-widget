@@ -1,6 +1,6 @@
 import { SaxesParser } from 'saxes'
 
-import type { XmlRpcValue } from './types.js'
+import type { XmlRpcValue } from '../types.js'
 
 export class XmlRpcFaultError extends Error {
   constructor(

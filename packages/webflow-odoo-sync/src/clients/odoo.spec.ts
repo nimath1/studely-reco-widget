@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { OdooClient, type XmlRpcCaller } from './odoo.js'
-import type { XmlRpcValue } from './types.js'
+import type { XmlRpcValue } from '../types.js'
 
 const config = {
   url: 'https://studely.odoo.com',

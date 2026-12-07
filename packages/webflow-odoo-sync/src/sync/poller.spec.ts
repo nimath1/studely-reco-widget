@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { runSync, type SyncLock } from './poller.js'
-import { createLogger } from './logger.js'
-import type { OdooGateway, SyncConfig, WebflowGateway, WebflowSubmission } from './types.js'
+import { createLogger } from '../logger.js'
+import type { OdooGateway, SyncConfig, WebflowGateway, WebflowSubmission } from '../types.js'
 
 function submission(
   id: string,

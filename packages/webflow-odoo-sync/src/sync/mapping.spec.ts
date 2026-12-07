@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { mapSubmission } from './mapping.js'
-import type { WebflowSubmission } from './types.js'
+import type { WebflowSubmission } from '../types.js'
 
 const options = {
   localeMap: { 'locale-es': 'es', 'locale-en': 'en' },

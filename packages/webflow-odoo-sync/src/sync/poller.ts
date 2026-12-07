@@ -6,7 +6,7 @@ import type {
   SyncSummary,
   WebflowGateway,
   WebflowSubmission
-} from './types.js'
+} from '../types.js'
 
 export interface SyncLock {
   acquire(): Promise<boolean>

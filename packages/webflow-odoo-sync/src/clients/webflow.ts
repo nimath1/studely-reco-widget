@@ -1,4 +1,4 @@
-import type { WebflowGateway, WebflowSubmission, WebflowSubmissionPage } from './types.js'
+import type { WebflowGateway, WebflowSubmission, WebflowSubmissionPage } from '../types.js'
 
 export interface WebflowFormsClientConfig {
   siteId: string

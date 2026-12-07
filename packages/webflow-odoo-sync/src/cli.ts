@@ -1,10 +1,10 @@
 import { loadConfig } from './config.js'
-import { FileLock } from './lock.js'
+import { FileLock } from './sync/lock.js'
 import { createLogger } from './logger.js'
-import { OdooClient } from './odoo.js'
-import { runSync } from './poller.js'
+import { OdooClient } from './clients/odoo.js'
+import { runSync } from './sync/poller.js'
 import type { Logger, SyncConfig, SyncSummary } from './types.js'
-import { WebflowFormsClient } from './webflow.js'
+import { WebflowFormsClient } from './clients/webflow.js'
 
 export type CliMode = 'once' | 'watch' | 'help'
 

@@ -1,4 +1,4 @@
-import type { OdooGateway, OdooTicketValues, PartnerInput, XmlRpcValue } from './types.js'
+import type { OdooGateway, OdooTicketValues, PartnerInput, XmlRpcValue } from '../types.js'
 import { callXmlRpc } from './xmlrpc.js'
 
 export type XmlRpcCaller = (

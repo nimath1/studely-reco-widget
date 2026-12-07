@@ -1,4 +1,4 @@
-import type { MappedSubmission, MappingOptions, WebflowSubmission } from './types.js'
+import type { MappedSubmission, MappingOptions, WebflowSubmission } from '../types.js'
 
 const canonicalKeys = new Set(['firstname', 'lastname', 'email', 'phone', 'message'])
 
