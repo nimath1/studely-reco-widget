@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"**/*.ts\"",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "bundle": "esbuild src/cli.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/cli.js",
+    "start": "node dist/cli.js --watch"
   },
   "dependencies": {
     "saxes": "6.0.0"

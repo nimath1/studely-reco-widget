@@ -1,0 +1,7 @@
+services:
+  webflow-odoo-sync:
+    build:
+      context: ../..
+      dockerfile: packages/webflow-odoo-sync/Dockerfile
+    env_file: .env
+    restart: unless-stopped

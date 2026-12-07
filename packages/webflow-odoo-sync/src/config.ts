@@ -96,7 +96,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): SyncConfig {
       token: required(env, 'WEBFLOW_TOKEN'),
       siteId: optional(env, 'WEBFLOW_SITE_ID', '68eaae26b2ec514e9b948550'),
       apiBaseUrl: urlValue(
-        optional(env, 'WEBFLOW_API_BASE_URL', 'https://api.webflow.com/v2'),
+        optional(env, 'WEBFLOW_API_BASE_URL', 'https://api.webflow.com'),
         'WEBFLOW_API_BASE_URL'
       ),
       formNames: formNames(env),
