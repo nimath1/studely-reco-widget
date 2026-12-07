@@ -9,14 +9,14 @@
     "lint": "eslint \"**/*.ts\"",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "bundle": "esbuild src/cli.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/cli.js",
+    "bundle": "esbuild src/cli.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/cli.js",
     "start": "node dist/cli.js --watch"
   },
   "dependencies": {
     "saxes": "6.0.0"
   },
   "devDependencies": {
-    "@types/node": "22.20.0",
+    "@types/node": "24.19.4",
     "@vitest/coverage-v8": "3.2.6",
     "esbuild": "0.28.2",
     "typescript": "5.9.3",
