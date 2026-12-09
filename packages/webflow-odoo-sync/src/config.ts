@@ -59,18 +59,22 @@ function localeMap(env: NodeJS.ProcessEnv): Record<string, string> {
   const raw = env.WEBFLOW_LOCALE_MAP?.trim()
   if (!raw) return {}
 
+  const invalid = (reason: string) =>
+    new Error(
+      `WEBFLOW_LOCALE_MAP invalide: ${reason}. Format attendu: {"localeId":"fr"}. Recu: ${raw.slice(0, 80)}`
+    )
+
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
   } catch {
-    throw new Error('WEBFLOW_LOCALE_MAP invalide')
+    throw invalid('JSON non parseable')
   }
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
-    throw new Error('WEBFLOW_LOCALE_MAP invalide')
+    throw invalid('pas un objet JSON')
   const entries = Object.entries(parsed)
-  if (entries.some(([, value]) => typeof value !== 'string'))
-    throw new Error('WEBFLOW_LOCALE_MAP invalide')
+  if (entries.some(([, value]) => typeof value !== 'string')) throw invalid('valeurs non texte')
   return Object.fromEntries(entries)
 }
 
