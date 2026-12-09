@@ -1,0 +1,11 @@
+.git
+.turbo
+node_modules
+packages/*/node_modules
+packages/*/coverage
+packages/*/dist
+docs
+.superpowers
+*.log
+.env
+packages/webflow-odoo-sync/.env
