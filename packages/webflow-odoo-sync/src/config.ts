@@ -119,6 +119,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): SyncConfig {
     startDate: startDate(env),
     startLookbackMs: positiveInt(env, 'START_LOOKBACK_MS', 3_600_000),
     dryRun: booleanValue(env, 'DRY_RUN', false),
+    webhookSecret: (() => {
+      const value = env.WEBFLOW_WEBHOOK_SECRET?.trim()
+      if (!value) return undefined
+      return value
+    })(),
     pollIntervalMs: positiveInt(env, 'POLL_INTERVAL_MS', 300_000),
     lockPath: optional(env, 'LOCK_PATH', './webflow-odoo-sync.lock'),
     lockTtlMs: positiveInt(env, 'LOCK_TTL_MS', 1_800_000)

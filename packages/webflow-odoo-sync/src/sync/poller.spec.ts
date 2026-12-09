@@ -79,6 +79,9 @@ function odoo(existing: string[] = []) {
       async listProcessedSubmissionIds() {
         return existing
       },
+      async findTicketBySubmissionId() {
+        return null
+      },
       async findPartnerByEmail(email: string) {
         return partners.includes(email) ? 90 : null
       },

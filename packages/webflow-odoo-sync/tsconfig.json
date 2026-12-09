@@ -7,5 +7,5 @@
     "types": ["node", "vitest/globals"],
     "noEmit": true
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "api", "scripts", "vitest.config.ts"]
 }

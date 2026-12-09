@@ -64,6 +64,19 @@ export class OdooClient implements OdooGateway {
       .filter((id): id is string => typeof id === 'string' && id.length > 0)
   }
 
+  async findTicketBySubmissionId(submissionId: string): Promise<number | null> {
+    const rows = await this.executeKw(
+      'helpdesk.ticket',
+      'search_read',
+      [[['x_webflow_submission_id', '=', submissionId]]],
+      { fields: ['id'], limit: 1 }
+    )
+    if (!Array.isArray(rows)) throw new Error('Odoo search_read ticket: réponse invalide')
+    const id =
+      rows[0] && typeof rows[0] === 'object' ? (rows[0] as Record<string, unknown>).id : undefined
+    return typeof id === 'number' ? id : null
+  }
+
   async findPartnerByEmail(email: string): Promise<number | null> {
     const rows = await this.executeKw(
       'res.partner',

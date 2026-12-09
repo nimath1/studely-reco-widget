@@ -128,6 +128,15 @@ export default defineConfig(
     }
   },
   {
+    files: ['packages/webflow-odoo-sync/scripts/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node
+    },
+    rules: {
+      'no-console': 'off'
+    }
+  },
+  {
     files: ['packages/widget/scripts/**/*.mjs', 'packages/widget/*.config.ts'],
     languageOptions: {
       globals: globals.node

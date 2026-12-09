@@ -37,6 +37,21 @@ docker build -f packages/webflow-odoo-sync/Dockerfile -t studely/webflow-odoo-sy
 docker run --rm --env-file packages/webflow-odoo-sync/.env studely/webflow-odoo-sync
 ```
 
+## Déploiement Vercel (webhook + cron filet)
+
+Architecture : le webhook `form_submission` crée les tickets en temps réel, le cron quotidien rattrape ce qui aurait été raté. Le conteneur Docker sert au backfill initial, en local.
+
+Mise en place :
+
+1. Créer le projet Vercel avec pour racine `packages/webflow-odoo-sync`, variables d'environnement depuis `.env.example` (dont `WEBFLOW_REQUEST_INTERVAL_MS=200`).
+2. Token Webflow avec deux scopes : `forms:read` (lecture + réception) et `sites:write` (création du webhook). Le token `forms:read` seul ne suffit pas à enregistrer le webhook.
+3. Enregistrer le webhook : `WEBFLOW_TOKEN=xxx node scripts/register-webhook.mjs https://<projet>.vercel.app/api/webhook`. Le script affiche la réponse complète : copier le secret retourné dans `WEBFLOW_WEBHOOK_SECRET` côté Vercel. `--list` inventorie les webhooks existants.
+4. Redéployer, soumettre le formulaire sur le site, vérifier le ticket dans Helpdesk.
+
+Points de sécurité : la fonction vérifie la signature HMAC (`x-webflow-signature`, fenêtre 5 minutes) avant tout appel Odoo. L'authentification Odoo est paresseuse, une requête non signée ne génère aucun trafic vers Odoo.
+
+Attention idempotence : la clé utilisée est `formId` du payload webhook (documenté comme id de soumission). À valider sur une vraie soumission contre l'id remonté par l'API list, puisque le poller utilise l'`id` de celle-ci. Si les deux diffèrent, un doublon peut apparaître entre webhook et cron. Le test de validation couvre ce point.
+
 ## Exploitation
 
 Logs JSON, sans email/téléphone/message. Événements principaux : `sync.start`, `sync.ticket.created`, `sync.ticket.dry_run`, `sync.ticket.error`, `sync.end`.

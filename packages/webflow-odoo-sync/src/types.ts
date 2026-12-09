@@ -56,6 +56,7 @@ export interface OdooTicketValues extends TicketInput {
 export interface OdooGateway {
   authenticate(): Promise<number>
   listProcessedSubmissionIds(limit: number): Promise<string[]>
+  findTicketBySubmissionId(submissionId: string): Promise<number | null>
   findPartnerByEmail(email: string): Promise<number | null>
   createPartner(values: PartnerInput): Promise<number>
   createTicket(values: OdooTicketValues): Promise<number>
@@ -90,6 +91,7 @@ export interface SyncConfig {
   startDate: Date
   startLookbackMs: number
   dryRun: boolean
+  webhookSecret?: string
   pollIntervalMs: number
   lockPath: string
   lockTtlMs: number
