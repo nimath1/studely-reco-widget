@@ -7,6 +7,7 @@ import type {
   WebflowGateway,
   WebflowSubmission
 } from '../types.js'
+import { matchesSourceFilter } from './source-filter.js'
 
 export interface SyncLock {
   acquire(): Promise<boolean>
@@ -57,11 +58,8 @@ function classify(
   cutoffMs: number
 ): 'candidate' | 'existing' | 'filtered' | 'outside-window' {
   if (!config.webflow.formNames.includes(submission.displayName ?? '')) return 'filtered'
-  if (config.webflow.sourceFilter.length > 0) {
-    const source = submission.formResponse?.Source
-    if (typeof source !== 'string' || !config.webflow.sourceFilter.includes(source))
-      return 'filtered'
-  }
+  if (!matchesSourceFilter(submission.formResponse?.Source, config.webflow.sourceFilter))
+    return 'filtered'
   const submittedAt = timestamp(submission)
   if (!Number.isFinite(submittedAt)) return 'filtered'
   if (submittedAt < cutoffMs) return 'outside-window'

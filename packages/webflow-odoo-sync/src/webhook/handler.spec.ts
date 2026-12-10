@@ -234,10 +234,35 @@ function signedRequestRaw(rawBody: string): {
 }
 
 describe('filtre source', () => {
-  it('ignore une soumission hors liste de hostnames', async () => {
+  it.each([
+    {
+      label: 'ignore une soumission hors liste de hostnames',
+      source: 'studely.webflow.io',
+      outcome: 'ignored',
+      tickets: 0
+    },
+    {
+      label: 'crée le ticket pour un hostname accepté',
+      source: 'studely.com',
+      outcome: 'created',
+      tickets: 1
+    },
+    {
+      label: 'accepte un lien complet en extrayant le hostname',
+      source: 'https://studely.com/fr/contactez-nous',
+      outcome: 'created',
+      tickets: 1
+    },
+    {
+      label: 'rejette un lien complet staging',
+      source: 'https://studely.webflow.io/fr/contact',
+      outcome: 'ignored',
+      tickets: 0
+    }
+  ])('$label', async ({ source, outcome, tickets }) => {
     const od = odoo()
     const req = signedRequest(
-      formEvent({ data: { firstname: 'A', Email: 'a@example.com', Source: 'studely.webflow.io' } })
+      formEvent({ data: { firstname: 'A', Email: 'a@example.com', Source: source } })
     )
     const cfg = config()
     cfg.webflow.sourceFilter = ['studely.com']
@@ -246,23 +271,7 @@ describe('filtre source', () => {
       { config: cfg, odoo: od.gateway, logger: logger() }
     )
 
-    expect(result).toMatchObject({ status: 200, outcome: 'ignored' })
-    expect(od.tickets).toHaveLength(0)
-  })
-
-  it('crée le ticket pour un hostname accepté', async () => {
-    const od = odoo()
-    const req = signedRequest(
-      formEvent({ data: { firstname: 'A', Email: 'a@example.com', Source: 'studely.com' } })
-    )
-    const cfg = config()
-    cfg.webflow.sourceFilter = ['studely.com']
-    const result = await handleFormSubmissionWebhook(
-      { ...req, secret, nowMs: now + 1000 },
-      { config: cfg, odoo: od.gateway, logger: logger() }
-    )
-
-    expect(result).toMatchObject({ status: 200, outcome: 'created' })
-    expect(od.tickets).toHaveLength(1)
+    expect(result).toMatchObject({ status: 200, outcome })
+    expect(od.tickets).toHaveLength(tickets)
   })
 })

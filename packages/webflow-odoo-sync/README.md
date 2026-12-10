@@ -78,7 +78,7 @@ La fonction vérifie la signature HMAC (`x-webflow-signature`, fenêtre de 5 min
 
 ## Filtre source (staging/prod)
 
-Webflow ne distingue pas les domaines dans ses soumissions. Contournement : champ caché `Source` dans le formulaire, rempli en JS avec `location.hostname`. La variable `WEBFLOW_SOURCE_FILTER` liste les hostnames acceptés, séparés par des virgules. Vide, tout passe (défaut). Remplie, les soumissions sans `Source` ou hors liste sont ignorées dans le webhook comme dans le cron, comptées en `filtered`. Casse respectée : `Source` avec majuscule. Activer le filtre après publication du champ caché, sinon les soumissions transitoires sans champ sont rejetées.
+Webflow ne distingue pas les domaines dans ses soumissions. Contournement : champ caché `Source` dans le formulaire, rempli en JS avec `location.hostname`. La variable `WEBFLOW_SOURCE_FILTER` liste les hostnames acceptés, séparés par des virgules. Vide, tout passe (défaut). Remplie, les soumissions sans `Source` ou hors liste sont ignorées dans le webhook comme dans le cron, comptées en `filtered`. Casse respectée : `Source` avec majuscule. Le champ porte le lien complet de la page (`location.host + location.pathname` ou `location.href`) : le filtre extrait le hostname avant comparaison, et la description du ticket affiche la ligne sous le label `Page :`. Activer le filtre après publication du champ caché, sinon les soumissions transitoires sans champ sont rejetées.
 
 ## Exploitation
 

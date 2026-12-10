@@ -130,4 +130,19 @@ describe('mapSubmission', () => {
     expect(mapped.ticket.description).toContain('Consent : true')
     expect(mapped.ticket.description).not.toContain('Service :')
   })
+
+  it('affiche le champ Source sous le label Page', () => {
+    const mapped = mapSubmission(
+      submission({
+        firstname: 'Alice',
+        Email: 'alice@example.com',
+        Message: 'Bonjour',
+        Source: 'https://studely.com/fr/contactez-nous'
+      }),
+      options
+    )
+
+    expect(mapped.ticket.description).toContain('Page : https://studely.com/fr/contactez-nous')
+    expect(mapped.ticket.description).not.toContain('Source :')
+  })
 })

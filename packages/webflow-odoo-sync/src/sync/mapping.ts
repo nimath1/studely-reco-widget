@@ -76,7 +76,8 @@ export function mapSubmission(
   for (const [key, value] of Object.entries(formResponse)) {
     if (canonicalKeys.has(normalizeKey(key))) continue
     const text = extraText(value)
-    if (text) descriptionLines.push(`${escapeHtml(key)} : ${escapeHtml(text)}`)
+    const label = normalizeKey(key) === 'source' ? 'Page' : key
+    if (text) descriptionLines.push(`${escapeHtml(label)} : ${escapeHtml(text)}`)
   }
 
   const partner = email

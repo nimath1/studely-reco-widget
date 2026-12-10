@@ -1,6 +1,7 @@
 import { createTicketForSubmission } from '../sync/create-ticket.js'
 import type { Logger, OdooGateway, SyncConfig, WebflowSubmission } from '../types.js'
 import { verifyWebflowSignature } from './verify.js'
+import { matchesSourceFilter } from '../sync/source-filter.js'
 
 export interface WebhookInput {
   rawBody: string
@@ -87,12 +88,9 @@ export async function handleFormSubmissionWebhook(
     return { status: 200, outcome: 'ignored', submissionId: submission.id }
   }
 
-  if (config.webflow.sourceFilter.length > 0) {
-    const source = submission.formResponse?.Source
-    if (typeof source !== 'string' || !config.webflow.sourceFilter.includes(source)) {
-      logger.info('webhook.source.ignored', { submissionId: submission.id })
-      return { status: 200, outcome: 'ignored', submissionId: submission.id }
-    }
+  if (!matchesSourceFilter(submission.formResponse?.Source, config.webflow.sourceFilter)) {
+    logger.info('webhook.source.ignored', { submissionId: submission.id })
+    return { status: 200, outcome: 'ignored', submissionId: submission.id }
   }
 
   try {
