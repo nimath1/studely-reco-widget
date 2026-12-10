@@ -232,3 +232,37 @@ function signedRequestRaw(rawBody: string): {
   const signature = createHmac('sha256', secret).update(`${ts}:${rawBody}`).digest('hex')
   return { rawBody, signature, timestamp: ts }
 }
+
+describe('filtre source', () => {
+  it('ignore une soumission hors liste de hostnames', async () => {
+    const od = odoo()
+    const req = signedRequest(
+      formEvent({ data: { firstname: 'A', Email: 'a@example.com', Source: 'studely.webflow.io' } })
+    )
+    const cfg = config()
+    cfg.webflow.sourceFilter = ['studely.com']
+    const result = await handleFormSubmissionWebhook(
+      { ...req, secret, nowMs: now + 1000 },
+      { config: cfg, odoo: od.gateway, logger: logger() }
+    )
+
+    expect(result).toMatchObject({ status: 200, outcome: 'ignored' })
+    expect(od.tickets).toHaveLength(0)
+  })
+
+  it('crée le ticket pour un hostname accepté', async () => {
+    const od = odoo()
+    const req = signedRequest(
+      formEvent({ data: { firstname: 'A', Email: 'a@example.com', Source: 'studely.com' } })
+    )
+    const cfg = config()
+    cfg.webflow.sourceFilter = ['studely.com']
+    const result = await handleFormSubmissionWebhook(
+      { ...req, secret, nowMs: now + 1000 },
+      { config: cfg, odoo: od.gateway, logger: logger() }
+    )
+
+    expect(result).toMatchObject({ status: 200, outcome: 'created' })
+    expect(od.tickets).toHaveLength(1)
+  })
+})

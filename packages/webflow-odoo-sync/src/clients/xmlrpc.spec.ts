@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { callXmlRpc, serializeXmlRpcValue, XmlRpcFaultError } from './xmlrpc.js'
 
@@ -87,5 +87,51 @@ describe('callXmlRpc', () => {
 describe('XmlRpcFaultError', () => {
   it('porte le code fault', () => {
     expect(new XmlRpcFaultError(7, 'x').faultCode).toBe(7)
+  })
+})
+
+describe('callXmlRpc retry 429', () => {
+  it('retente avec backoff après un 429 puis réussit', async () => {
+    vi.useFakeTimers()
+    try {
+      let calls = 0
+      const promise = callXmlRpc<unknown>('https://odoo.test/xmlrpc/2/object', 'execute_kw', [], {
+        timeoutMs: 1000,
+        fetchFn: async () => {
+          calls += 1
+          if (calls < 3) return new Response('throttled', { status: 429 })
+          return new Response(
+            `<?xml version="1.0"?><methodResponse><params><param><value><int>7</int></value></param></params></methodResponse>`,
+            { status: 200 }
+          )
+        }
+      })
+      await vi.advanceTimersByTimeAsync(4000)
+      const result = await promise
+      expect(calls).toBe(3)
+      expect(result).toBe(7)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('échoue en HTTP 429 après épuisement des tentatives', async () => {
+    vi.useFakeTimers()
+    try {
+      let calls = 0
+      const promise = callXmlRpc<unknown>('https://odoo.test/xmlrpc/2/object', 'execute_kw', [], {
+        timeoutMs: 1000,
+        fetchFn: async () => {
+          calls += 1
+          return new Response('throttled', { status: 429 })
+        }
+      })
+      const assertion = expect(promise).rejects.toThrow('XML-RPC HTTP 429')
+      await vi.advanceTimersByTimeAsync(20000)
+      await assertion
+      expect(calls).toBe(5)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
