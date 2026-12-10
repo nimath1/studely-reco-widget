@@ -24,7 +24,10 @@ export default async function cronHandler(
     webflow: runtime.webflow,
     odoo: runtime.odoo,
     logger: runtime.logger,
-    lock: new FileLock(syncConfig.lockPath, syncConfig.lockTtlMs)
+    // Filesystem serverless en lecture seule hors /tmp : le verrou y vit,
+    // il protege contre les runs concurrents sur une instance chaude reutilisee.
+    // eslint-disable-next-line sonarjs/publicly-writable-directories -- /tmp serverless isole par instance, verrou interne sans enjeu
+    lock: new FileLock('/tmp/webflow-odoo-sync.lock', syncConfig.lockTtlMs)
   })
 
   res.writeHead(200, { 'content-type': 'application/json' })
