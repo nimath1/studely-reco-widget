@@ -59,7 +59,7 @@ Le repo déploie déjà scripts.studely.com depuis sa racine. Le sync vit dans u
 WEBFLOW_TOKEN=xxx node scripts/register-webhook.mjs https://<projet>.vercel.app/api/webhook
 ```
 
-Le script affiche la réponse complète de l'API Webflow. Copier le secret retourné dans `WEBFLOW_WEBHOOK_SECRET` sur Vercel, puis redéployer. `node scripts/register-webhook.mjs --list` inventorie les webhooks existants du site.
+Le script affiche la réponse complète de l'API Webflow. Le secret de signature est le champ `secretKey` de la réponse (visible uniquement à la création) : copier cette valeur dans `WEBFLOW_WEBHOOK_SECRET` sur Vercel, scope Production inclus, puis redéployer. Sans secret valide le webhook répond 401 à tout. `node scripts/register-webhook.mjs --list` inventorie les webhooks existants du site.
 
 7. Soumettre le formulaire sur studely.com, vérifier le ticket dans Helpdesk en quelques secondes.
 8. Backfill des soumissions en attente, en local, une fois : `DRY_RUN=false node dist/cli.js --once` avec un `.env` renseigné.
@@ -73,12 +73,16 @@ La fonction vérifie la signature HMAC (`x-webflow-signature`, fenêtre de 5 min
 
 - Plan Hobby : un cron par jour maximum, la configuration `vercel.json` actuelle (4h23 UTC) reste dans cette limite.
 - Timeout fonction Hobby de 60 s : d'où `WEBFLOW_REQUEST_INTERVAL_MS=200`, qui garde le scan complet sous la barre tout en respectant la limite de 60 requêtes/minute de Webflow.
-- Idempotence webhook : la clé utilisée est `id` du payload. À valider sur une vraie soumission contre l'`id` remonté par l'API list, puisque le poller utilise celui-ci. Si les deux diffèrent, un doublon peut apparaître entre webhook et cron. Le test de validation de l'étape 7 couvre ce point.
+- Idempotence webhook : clé `payload.id`, alignée sur l`id` de l`API list et validée en production (le cron reconnaît les tickets créés par webhook). `formId` identifie le formulaire, jamais utilisé comme clé.
 - Installation monorepo non encore testée sur Vercel : si le build échoue sur le lockfile, ajuster la commande d'install du projet.
+
+## Filtre source (staging/prod)
+
+Webflow ne distingue pas les domaines dans ses soumissions. Contournement : champ caché `Source` dans le formulaire, rempli en JS avec `location.hostname`. La variable `WEBFLOW_SOURCE_FILTER` liste les hostnames acceptés, séparés par des virgules. Vide, tout passe (défaut). Remplie, les soumissions sans `Source` ou hors liste sont ignorées dans le webhook comme dans le cron, comptées en `filtered`. Casse respectée : `Source` avec majuscule. Activer le filtre après publication du champ caché, sinon les soumissions transitoires sans champ sont rejetées.
 
 ## Exploitation
 
-Logs JSON, sans email/téléphone/message. Événements principaux : `sync.start`, `sync.ticket.created`, `sync.ticket.dry_run`, `sync.ticket.error`, `sync.end`.
+Logs JSON, sans email/téléphone/message. Les erreurs 429 d'Odoo Online sont retentées avec backoff exponentiel, 4 essais maximum. Événements principaux : `sync.start`, `sync.ticket.created`, `sync.ticket.dry_run`, `sync.ticket.error`, `sync.end`.
 
 Le verrou fichier empêche deux exécutions simultanées. En mode `--watch`, l'utilisation d'un cron externe est inutile.
 
