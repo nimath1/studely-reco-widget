@@ -51,7 +51,7 @@ describe('mapSubmission', () => {
     expect(mapped.ticket.x_webflow_page).toBe('/mexique')
     expect(mapped.ticket.x_webflow_locale).toBe('es')
     expect(mapped.ticket.description).toBe(
-      'Bonjour<br>Deuxième ligne<br>Soumis le 2026-12-03T10:00:00.000Z<br>Service : Visa &amp; accueil<br>Field : valeur &lt;b&gt;'
+      'Message : Bonjour<br>Deuxième ligne<br>Soumis le 03/12/2026 à 10:00 (UTC)<br>Service : Visa &amp; accueil<br>Field : valeur &lt;b&gt;'
     )
   })
 
@@ -81,7 +81,7 @@ describe('mapSubmission', () => {
 
     expect(mapped.partner?.name).toBe('Grace Hopper')
     expect(mapped.ticket.partner_email).toBe('grace@example.com')
-    expect(mapped.ticket.description).toBe('Test<br>Soumis le 2026-12-03T10:00:00.000Z')
+    expect(mapped.ticket.description).toBe('Message : Test<br>Soumis le 03/12/2026 à 10:00 (UTC)')
   })
 
   it('crée un ticket sans partner quand email manque', () => {
@@ -144,5 +144,53 @@ describe('mapSubmission', () => {
 
     expect(mapped.ticket.description).toContain('Page : https://studely.com/fr/contactez-nous')
     expect(mapped.ticket.description).not.toContain('Source :')
+  })
+
+  it('fusionne Source et Page URL en une seule ligne Page', () => {
+    const mapped = mapSubmission(
+      submission({
+        firstname: 'Jane',
+        Email: 'jane@example.com',
+        Message: 'Hello',
+        Source: 'studely.webflow.io',
+        'Page URL': '/en'
+      }),
+      options
+    )
+
+    expect(mapped.ticket.description).toContain('Page : studely.webflow.io/en')
+    expect(mapped.ticket.description).not.toContain('Source :')
+    expect(mapped.ticket.description).not.toContain('Page URL :')
+  })
+
+  it('n invente pas de double slash et garde le lien complet tel quel', () => {
+    const full = mapSubmission(
+      submission({
+        Message: 'm',
+        Source: 'https://studely.com/fr/contact',
+        'Page URL': '/fr/contact'
+      }),
+      options
+    )
+    const bare = mapSubmission(submission({ Message: 'm', Source: 'studely.com' }), options)
+
+    expect(full.ticket.description).toContain('Page : https://studely.com/fr/contact')
+    expect(full.ticket.description).not.toContain('/fr/contact/fr/contact')
+    expect(bare.ticket.description).toContain('Page : studely.com')
+  })
+
+  it('exclut les variantes telephone de la description et alimente partner_phone', () => {
+    const mapped = mapSubmission(
+      submission({
+        firstname: 'Jane',
+        Email: 'jane@example.com',
+        Message: 'm',
+        'Phone number': '0197699890'
+      }),
+      options
+    )
+
+    expect(mapped.ticket.partner_phone).toBe('0197699890')
+    expect(mapped.ticket.description).not.toContain('Phone number')
   })
 })

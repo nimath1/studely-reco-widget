@@ -2,6 +2,10 @@ import type { MappedSubmission, MappingOptions, WebflowSubmission } from '../typ
 
 const canonicalKeys = new Set(['firstname', 'lastname', 'email', 'phone', 'message'])
 
+function isCanonicalKey(normalized: string): boolean {
+  return canonicalKeys.has(normalized) || normalized.startsWith('phone')
+}
+
 function normalizeKey(key: string): string {
   return key
     .trim()
@@ -51,6 +55,64 @@ function multilineHtml(value: string): string {
     .join('<br>')
 }
 
+function combinePageLink(source: string, pageUrl: string): string {
+  if (!source) return pageUrl
+  if (!pageUrl) return source
+  if (source.includes(pageUrl)) return source
+  let base = source
+  while (base.endsWith('/')) base = base.slice(0, -1)
+  return base + (pageUrl.startsWith('/') ? pageUrl : `/${pageUrl}`)
+}
+
+function formatSubmittedAt(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(date.getUTCDate())}/${pad(date.getUTCMonth() + 1)}/${date.getUTCFullYear()} à ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} (UTC)`
+}
+
+function extractPhone(fields: Map<string, unknown>): string {
+  const direct = scalarText(fields.get('phone'))
+  if (direct) return direct
+  for (const [key, value] of fields)
+    if (key.startsWith('phone')) {
+      const text = scalarText(value)
+      if (text) return text
+    }
+  return ''
+}
+
+function buildDescriptionLines(
+  formResponse: Record<string, unknown>,
+  message: string,
+  dateSubmitted?: string
+): string[] {
+  const lines: string[] = []
+  if (message) lines.push(`Message : ${multilineHtml(message)}`)
+  if (dateSubmitted) lines.push(`Soumis le ${escapeHtml(formatSubmittedAt(dateSubmitted))}`)
+
+  let sourceText = ''
+  let pageUrlText = ''
+  for (const [key, value] of Object.entries(formResponse)) {
+    const normalized = normalizeKey(key)
+    if (isCanonicalKey(normalized)) continue
+    if (normalized === 'source') {
+      sourceText = extraText(value)
+      continue
+    }
+    if (normalized === 'pageurl') {
+      pageUrlText = extraText(value)
+      continue
+    }
+    const text = extraText(value)
+    if (text) lines.push(`${escapeHtml(key)} : ${escapeHtml(text)}`)
+  }
+
+  const pageLink = combinePageLink(sourceText, pageUrlText)
+  if (pageLink) lines.push(`Page : ${escapeHtml(pageLink)}`)
+  return lines
+}
+
 export function mapSubmission(
   submission: WebflowSubmission,
   options: MappingOptions
@@ -60,25 +122,14 @@ export function mapSubmission(
   const firstname = scalarText(fields.get('firstname'))
   const lastname = scalarText(fields.get('lastname'))
   const email = scalarText(fields.get('email')).toLowerCase()
-  const phone = scalarText(fields.get('phone'))
+  const phone = extractPhone(fields)
   const message = scalarText(fields.get('message'))
   const fullName = [firstname, lastname].filter(Boolean).join(' ').trim()
   const displayName = fullName || email || 'Visiteur inconnu'
   const locale = submission.localeId
     ? (options.localeMap[submission.localeId] ?? '')
     : options.defaultLocale
-  const descriptionLines: string[] = []
-
-  if (message) descriptionLines.push(multilineHtml(message))
-  if (submission.dateSubmitted)
-    descriptionLines.push(`Soumis le ${escapeHtml(submission.dateSubmitted)}`)
-
-  for (const [key, value] of Object.entries(formResponse)) {
-    if (canonicalKeys.has(normalizeKey(key))) continue
-    const text = extraText(value)
-    const label = normalizeKey(key) === 'source' ? 'Page' : key
-    if (text) descriptionLines.push(`${escapeHtml(label)} : ${escapeHtml(text)}`)
-  }
+  const descriptionLines = buildDescriptionLines(formResponse, message, submission.dateSubmitted)
 
   const partner = email
     ? {
