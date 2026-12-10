@@ -43,7 +43,7 @@ describe('mapSubmission', () => {
       email: 'alice@example.com',
       phone: '+33 1 22 33'
     })
-    expect(mapped.ticket.name).toBe('Formulaire site – Alice Martin')
+    expect(mapped.ticket.name).toBe('Contact par formulaire du site web – Alice Martin')
     expect(mapped.ticket.partner_name).toBe('Alice Martin')
     expect(mapped.ticket.partner_email).toBe('alice@example.com')
     expect(mapped.ticket.partner_phone).toBe('+33 1 22 33')
@@ -94,7 +94,7 @@ describe('mapSubmission', () => {
     )
 
     expect(mapped.partner).toBeNull()
-    expect(mapped.ticket.name).toBe('Formulaire site – Alice')
+    expect(mapped.ticket.name).toBe('Contact par formulaire du site web – Alice')
     expect(mapped.ticket.partner_email).toBe('')
   })
 
@@ -102,9 +102,9 @@ describe('mapSubmission', () => {
     const byEmail = mapSubmission(submission({ Email: 'x@example.com', Message: 'm' }), options)
     const anonymous = mapSubmission(submission({ Message: 'm' }), options)
 
-    expect(byEmail.ticket.name).toBe('Formulaire site – x@example.com')
+    expect(byEmail.ticket.name).toBe('Contact par formulaire du site web – x@example.com')
     expect(byEmail.partner?.name).toBe('x@example.com')
-    expect(anonymous.ticket.name).toBe('Formulaire site – Visiteur inconnu')
+    expect(anonymous.ticket.name).toBe('Contact par formulaire du site web – Visiteur inconnu')
   })
 
   it('mappe locale primaire null sur le défaut et locale inconnue sur vide', () => {

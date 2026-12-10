@@ -91,7 +91,7 @@ export function mapSubmission(
   return {
     partner,
     ticket: {
-      name: `Formulaire site – ${displayName}`,
+      name: `Contact par formulaire du site web – ${displayName}`,
       description: descriptionLines.join('<br>'),
       partner_name: fullName,
       partner_email: email,
