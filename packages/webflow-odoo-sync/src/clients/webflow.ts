@@ -36,7 +36,7 @@ function asSubmission(value: unknown): WebflowSubmission {
     dateSubmitted: row.dateSubmitted,
     formResponse: row.formResponse as Record<string, unknown>,
     localeId: row.localeId,
-    publishedPath: row.publishedPath
+    publishedPath: typeof row.publishedPath === 'string' ? row.publishedPath : undefined
   }
 }
 

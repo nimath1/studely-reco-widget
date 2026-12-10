@@ -112,10 +112,6 @@ async function collectCandidates(
   return result
 }
 
-function safeOperationalError(error: unknown): Error {
-  return new Error(error instanceof Error ? error.name : 'UnknownError')
-}
-
 export async function runSync(deps: SyncRunnerDeps): Promise<SyncSummary> {
   const { config, logger, lock } = deps
   const summary = emptySummary('completed', config.dryRun)
@@ -144,7 +140,7 @@ export async function runSync(deps: SyncRunnerDeps): Promise<SyncSummary> {
         summary.created += 1
       } catch (error) {
         summary.errors += 1
-        logger.error('sync.ticket.error', safeOperationalError(error), {
+        logger.error('sync.ticket.error', error, {
           submissionId: submission.id
         })
       }

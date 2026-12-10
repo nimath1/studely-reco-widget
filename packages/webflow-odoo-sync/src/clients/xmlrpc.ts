@@ -170,16 +170,28 @@ export async function callXmlRpc<T = XmlRpcValue>(
   const body = `<?xml version="1.0" encoding="UTF-8"?><methodCall><methodName>${escapeXml(method)}</methodName><params>${params
     .map((param) => `<param>${serializeXmlRpcValue(param)}</param>`)
     .join('')}</params></methodCall>`
-  const response = await fetchFn(url, {
+  const init: RequestInit = {
     method: 'POST',
     headers: {
       'content-type': 'text/xml; charset=utf-8',
       accept: 'text/xml'
     },
-    body,
-    signal: AbortSignal.timeout(options.timeoutMs ?? 30_000)
-  })
+    body
+  }
 
-  if (!response.ok) throw new Error(`XML-RPC HTTP ${response.status}`)
-  return parseMethodResponse(await response.text()) as T
+  // Odoo Online retourne 429 sous rate limit : backoff exponentiel borne.
+  // Max ~30 s d attente cumulee, compatible avec le timeout serverless.
+  let attempt = 0
+  for (;;) {
+    const response = await fetchFn(url, {
+      ...init,
+      signal: AbortSignal.timeout(options.timeoutMs ?? 30_000)
+    })
+    if (response.status !== 429 || attempt >= 4) {
+      if (!response.ok) throw new Error(`XML-RPC HTTP ${response.status}`)
+      return parseMethodResponse(await response.text()) as T
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt))
+    attempt += 1
+  }
 }

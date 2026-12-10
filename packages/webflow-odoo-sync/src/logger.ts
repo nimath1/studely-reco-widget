@@ -35,10 +35,20 @@ function redactEmails(text: string): string {
 
 function errorFields(error: unknown): Record<string, unknown> {
   if (error instanceof Error) {
-    return {
+    const fields: Record<string, unknown> = {
       errorName: error.name,
       errorMessage: error.message
     }
+    if ('faultCode' in error) fields.faultCode = error.faultCode
+    if (error.cause !== undefined) {
+      const cause = error.cause
+      fields.errorCause = (
+        cause instanceof Error ? `${cause.name}: ${cause.message}` : (JSON.stringify(cause) ?? '')
+      ).slice(0, 300)
+    }
+    // certains throw produisent un message vide : la pile garde la premiere ligne utile
+    if (!error.message && error.stack) fields.errorMessage = error.stack.split('\n')[0]
+    return fields
   }
   return {
     errorName: 'UnknownError',
