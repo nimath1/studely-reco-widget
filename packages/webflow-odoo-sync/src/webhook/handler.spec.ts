@@ -19,7 +19,8 @@ function config(overrides: Partial<SyncConfig> = {}): SyncConfig {
       localeMap: { 'loc-en': 'en' },
       defaultLocale: 'fr',
       pageSize: 100,
-      requestIntervalMs: 1000
+      requestIntervalMs: 1000,
+      sourceFilter: []
     },
     odoo: {
       url: 'https://odoo.example.com',

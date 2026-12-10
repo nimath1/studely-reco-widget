@@ -108,7 +108,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): SyncConfig {
       localeMap: localeMap(env),
       defaultLocale: optional(env, 'WEBFLOW_DEFAULT_LOCALE', 'fr'),
       pageSize: positiveInt(env, 'WEBFLOW_PAGE_SIZE', 100, 100),
-      requestIntervalMs: positiveInt(env, 'WEBFLOW_REQUEST_INTERVAL_MS', 1000)
+      requestIntervalMs: positiveInt(env, 'WEBFLOW_REQUEST_INTERVAL_MS', 1000),
+      sourceFilter: (env.WEBFLOW_SOURCE_FILTER ?? '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter((value) => value.length > 0)
     },
     odoo: {
       url: urlValue(required(env, 'ODOO_URL'), 'ODOO_URL'),

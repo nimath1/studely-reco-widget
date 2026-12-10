@@ -30,7 +30,8 @@ function config(overrides: Partial<SyncConfig> = {}): SyncConfig {
       localeMap: { 'fr-id': 'fr' },
       defaultLocale: 'fr',
       pageSize: 2,
-      requestIntervalMs: 0
+      requestIntervalMs: 0,
+      sourceFilter: []
     },
     odoo: {
       url: 'https://odoo.example.com',

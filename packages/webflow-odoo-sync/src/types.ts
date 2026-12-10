@@ -77,6 +77,7 @@ export interface SyncConfig {
     defaultLocale: string
     pageSize: number
     requestIntervalMs: number
+    sourceFilter: string[]
   }
   odoo: {
     url: string

@@ -87,6 +87,14 @@ export async function handleFormSubmissionWebhook(
     return { status: 200, outcome: 'ignored', submissionId: submission.id }
   }
 
+  if (config.webflow.sourceFilter.length > 0) {
+    const source = submission.formResponse?.Source
+    if (typeof source !== 'string' || !config.webflow.sourceFilter.includes(source)) {
+      logger.info('webhook.source.ignored', { submissionId: submission.id })
+      return { status: 200, outcome: 'ignored', submissionId: submission.id }
+    }
+  }
+
   try {
     await odoo.authenticate()
     const existing = await odoo.findTicketBySubmissionId(submission.id)
