@@ -32,7 +32,7 @@ function asPayload(body: unknown): Record<string, unknown> | null {
 }
 
 function toSubmission(payload: Record<string, unknown>): WebflowSubmission | null {
-  const id = typeof payload.formId === 'string' && payload.formId ? payload.formId : payload.id
+  const id = payload.id
   const data = payload.data
   if (typeof id !== 'string' || !id) return null
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null
@@ -88,6 +88,7 @@ export async function handleFormSubmissionWebhook(
   }
 
   try {
+    await odoo.authenticate()
     const existing = await odoo.findTicketBySubmissionId(submission.id)
     if (existing !== null) {
       logger.info('webhook.submission.duplicate', {

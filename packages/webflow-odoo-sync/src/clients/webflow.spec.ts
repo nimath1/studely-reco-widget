@@ -52,6 +52,30 @@ describe('WebflowFormsClient', () => {
     )
   })
 
+  it('accepte publishedPath null retourné par Webflow', async () => {
+    const client = new WebflowFormsClient(
+      config,
+      async () =>
+        new Response(
+          JSON.stringify({
+            formSubmissions: [
+              {
+                id: 'sub-1',
+                displayName: 'Message Form',
+                dateSubmitted: '2026-12-03T10:00:00.000Z',
+                formResponse: {},
+                publishedPath: null
+              }
+            ]
+          })
+        )
+    )
+
+    await expect(client.listSubmissions({ offset: 0, limit: 100 })).resolves.toMatchObject({
+      formSubmissions: [{ id: 'sub-1', publishedPath: null }]
+    })
+  })
+
   it('rejette HTTP invalide sans exposer token', async () => {
     const client = new WebflowFormsClient(
       config,

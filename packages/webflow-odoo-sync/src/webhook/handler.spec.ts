@@ -86,8 +86,8 @@ function formEvent(overrides: Record<string, unknown> = {}) {
       siteId: 's',
       data: { firstname: 'Alice', Email: 'alice@example.com', Message: 'Bonjour' },
       submittedAt: '2026-12-09T10:00:00.000Z',
-      id: 'event-1',
-      formId: 'submission-1',
+      id: 'submission-1',
+      formId: 'form-1',
       localeId: 'loc-en',
       ...overrides
     }
@@ -114,6 +114,27 @@ describe('handleFormSubmissionWebhook', () => {
       x_webflow_locale: 'en',
       partner_id: 90
     })
+  })
+
+  it('authentifie Odoo avant le premier execute_kw', async () => {
+    const od = odoo()
+    const calls: string[] = []
+    od.gateway.authenticate = async () => {
+      calls.push('authenticate')
+      return 1
+    }
+    od.gateway.findTicketBySubmissionId = async () => {
+      calls.push('findTicket')
+      return null
+    }
+    const req = signedRequest(formEvent())
+
+    await handleFormSubmissionWebhook(
+      { ...req, secret, nowMs: now + 1000 },
+      { config: config(), odoo: od.gateway, logger: logger() }
+    )
+
+    expect(calls).toEqual(['authenticate', 'findTicket'])
   })
 
   it('rejette 401 une signature invalide sans toucher Odoo', async () => {

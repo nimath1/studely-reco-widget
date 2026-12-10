@@ -9,7 +9,7 @@ export interface WebflowSubmission {
   dateSubmitted?: string
   formResponse?: Record<string, unknown>
   localeId?: string | null
-  publishedPath?: string
+  publishedPath?: string | null
 }
 
 export interface WebflowSubmissionPage {

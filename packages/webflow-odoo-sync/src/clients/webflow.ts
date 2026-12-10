@@ -23,7 +23,11 @@ function asSubmission(value: unknown): WebflowSubmission {
     invalid('invalide: formResponse')
   if (row.localeId !== undefined && row.localeId !== null && typeof row.localeId !== 'string')
     invalid('invalide: localeId')
-  if (row.publishedPath !== undefined && typeof row.publishedPath !== 'string')
+  if (
+    row.publishedPath !== undefined &&
+    row.publishedPath !== null &&
+    typeof row.publishedPath !== 'string'
+  )
     invalid('invalide: publishedPath')
 
   return {
