@@ -1,4 +1,5 @@
 import type { WebflowGateway, WebflowSubmission, WebflowSubmissionPage } from '../types.js'
+import { fetchHttp, type FetchLike } from './http.js'
 
 export interface WebflowFormsClientConfig {
   siteId: string
@@ -38,7 +39,7 @@ function asSubmission(value: unknown): WebflowSubmission {
 export class WebflowFormsClient implements WebflowGateway {
   constructor(
     private readonly config: WebflowFormsClientConfig,
-    private readonly fetchFn: typeof fetch = fetch
+    private readonly fetchFn: FetchLike = fetchHttp
   ) {}
 
   async listSubmissions(input: { offset: number; limit: number }): Promise<WebflowSubmissionPage> {

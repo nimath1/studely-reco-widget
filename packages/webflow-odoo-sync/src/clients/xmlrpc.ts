@@ -1,6 +1,7 @@
 import { SaxesParser } from 'saxes'
 
 import type { XmlRpcValue } from '../types.js'
+import { fetchHttp, type FetchLike } from './http.js'
 
 export class XmlRpcFaultError extends Error {
   constructor(
@@ -163,9 +164,9 @@ export async function callXmlRpc<T = XmlRpcValue>(
   url: string,
   method: string,
   params: XmlRpcValue[],
-  options: { timeoutMs?: number; fetchFn?: typeof fetch } = {}
+  options: { timeoutMs?: number; fetchFn?: FetchLike } = {}
 ): Promise<T> {
-  const fetchFn = options.fetchFn ?? fetch
+  const fetchFn = options.fetchFn ?? fetchHttp
   const body = `<?xml version="1.0" encoding="UTF-8"?><methodCall><methodName>${escapeXml(method)}</methodName><params>${params
     .map((param) => `<param>${serializeXmlRpcValue(param)}</param>`)
     .join('')}</params></methodCall>`
