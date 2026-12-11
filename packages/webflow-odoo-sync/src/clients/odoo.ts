@@ -25,6 +25,7 @@ function idFromCreate(value: unknown, model: string): number {
 
 export class OdooClient implements OdooGateway {
   private uid: number | undefined
+  private readonly tagIds = new Map<string, number>()
 
   constructor(
     private readonly config: OdooClientConfig,
@@ -105,6 +106,24 @@ export class OdooClient implements OdooGateway {
       await this.executeKw('helpdesk.ticket', 'create', [{ ...values }]),
       'helpdesk.ticket'
     )
+  }
+
+  async findOrCreateTag(name: string): Promise<number> {
+    const cached = this.tagIds.get(name)
+    if (cached) return cached
+    const rows = await this.executeKw('helpdesk.tag', 'search_read', [[['name', '=', name]]], {
+      fields: ['id'],
+      limit: 1
+    })
+    if (!Array.isArray(rows)) throw new Error('Odoo search_read tag: réponse invalide')
+    const found =
+      rows[0] && typeof rows[0] === 'object' ? (rows[0] as Record<string, unknown>).id : undefined
+    const id =
+      typeof found === 'number'
+        ? found
+        : idFromCreate(await this.executeKw('helpdesk.tag', 'create', [{ name }]), 'helpdesk.tag')
+    this.tagIds.set(name, id)
+    return id
   }
 
   private endpoint(service: 'common' | 'object'): string {

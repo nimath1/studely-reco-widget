@@ -9,7 +9,7 @@ const requiredEnv = {
   ODOO_USERNAME: 'webflow-integration@studely.com',
   ODOO_API_KEY: 'odoo-api-key',
   ODOO_TEAM_ID: '7',
-  ODOO_TAG_ID: '11'
+  ODOO_TAG_NAME: 'Site web'
 }
 
 describe('loadConfig', () => {
@@ -22,7 +22,7 @@ describe('loadConfig', () => {
     expect(config.webflow.pageSize).toBe(100)
     expect(config.webflow.requestIntervalMs).toBe(1000)
     expect(config.odoo.teamId).toBe(7)
-    expect(config.odoo.tagId).toBe(11)
+    expect(config.odoo.tagName).toBe('Site web')
     expect(config.startDate.toISOString()).toBe('2026-12-02T18:18:38.000Z')
     expect(config.startLookbackMs).toBe(3_600_000)
     expect(config.pollIntervalMs).toBe(300_000)
@@ -30,7 +30,7 @@ describe('loadConfig', () => {
   })
 
   it('rejette chaque variable requise absente', () => {
-    for (const key of Object.keys(requiredEnv)) {
+    for (const key of Object.keys(requiredEnv).filter((k) => k !== 'ODOO_TAG_NAME')) {
       const env = { ...requiredEnv, [key]: '' }
 
       expect(() => loadConfig(env), key).toThrow(`${key} requis`)

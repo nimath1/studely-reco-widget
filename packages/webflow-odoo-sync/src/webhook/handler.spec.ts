@@ -28,7 +28,7 @@ function config(overrides: Partial<SyncConfig> = {}): SyncConfig {
       username: 'u',
       apiKey: 'k',
       teamId: 7,
-      tagId: 11,
+      tagName: 'Site web',
       timeoutMs: 1000,
       knownIdsLimit: 100
     },
@@ -65,6 +65,9 @@ function odoo(existingTicket: number | null = null) {
       async createTicket(values) {
         tickets.push({ ...values })
         return 100 + tickets.length
+      },
+      async findOrCreateTag() {
+        return 11
       }
     } satisfies OdooGateway
   }

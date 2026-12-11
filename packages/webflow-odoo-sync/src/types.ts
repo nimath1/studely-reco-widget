@@ -60,6 +60,7 @@ export interface OdooGateway {
   findPartnerByEmail(email: string): Promise<number | null>
   createPartner(values: PartnerInput): Promise<number>
   createTicket(values: OdooTicketValues): Promise<number>
+  findOrCreateTag(name: string): Promise<number>
 }
 
 export interface MappingOptions {
@@ -85,7 +86,7 @@ export interface SyncConfig {
     username: string
     apiKey: string
     teamId: number
-    tagId: number
+    tagName: string
     timeoutMs: number
     knownIdsLimit: number
   }

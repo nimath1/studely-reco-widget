@@ -23,7 +23,7 @@ Copier `.env.example` vers `.env`, renseigner les secrets, puis ne jamais commit
 Points critiques :
 
 - `WEBFLOW_LOCALE_MAP` doit contenir les vrais `localeId` Webflow du site, par exemple `{"68fb…":"fr"}`. `null` signifie locale primaire et utilise `WEBFLOW_DEFAULT_LOCALE`.
-- `ODOO_TEAM_ID` et `ODOO_TAG_ID` sont des ids numériques Odoo, pas des noms.
+- `ODOO_TEAM_ID` est l'id numérique de l'équipe Odoo, pas son nom. `ODOO_TAG_NAME` est le nom de l'étiquette (`Site web` par défaut) : l'intégration la crée automatiquement si elle est absente, aucun id à chercher.
 - `START_DATE` pilote le rattrapage initial. Une marge `START_LOOKBACK_MS` évite de rater les soumissions proches de la frontière.
 
 ## Docker

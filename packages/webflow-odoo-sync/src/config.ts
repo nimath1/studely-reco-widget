@@ -120,7 +120,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): SyncConfig {
       username: required(env, 'ODOO_USERNAME'),
       apiKey: required(env, 'ODOO_API_KEY'),
       teamId: requiredPositiveInt(env, 'ODOO_TEAM_ID'),
-      tagId: requiredPositiveInt(env, 'ODOO_TAG_ID'),
+      tagName: optional(env, 'ODOO_TAG_NAME', 'Site web'),
       timeoutMs: positiveInt(env, 'ODOO_TIMEOUT_MS', 30_000),
       knownIdsLimit: positiveInt(env, 'ODOO_KNOWN_IDS_LIMIT', 5000)
     },

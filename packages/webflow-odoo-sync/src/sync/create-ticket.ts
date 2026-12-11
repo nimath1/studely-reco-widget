@@ -29,11 +29,12 @@ export async function createTicketForSubmission(
     partnerId ??= await odoo.createPartner(mapped.partner)
   }
 
+  const tagId = await odoo.findOrCreateTag(config.odoo.tagName)
   const ticketId = await odoo.createTicket({
     ...mapped.ticket,
     ...(partnerId ? { partner_id: partnerId } : {}),
     team_id: config.odoo.teamId,
-    tag_ids: [[4, config.odoo.tagId]]
+    tag_ids: [[4, tagId]]
   })
   logger.info('sync.ticket.created', { submissionId: submission.id, ticketId })
 }

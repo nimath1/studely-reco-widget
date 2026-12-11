@@ -115,4 +115,24 @@ describe('OdooClient', () => {
       client.createPartner({ name: 'A', email: 'a@example.com', phone: '' })
     ).resolves.toBe(55)
   })
+
+  it('trouve ou crée le tag et cache le résultat', async () => {
+    const found = rpcReturning([1, [{ id: 11 }]])
+    const clientFound = new OdooClient(config, found.rpc)
+
+    await clientFound.authenticate()
+    await expect(clientFound.findOrCreateTag('Site web')).resolves.toBe(11)
+    expect(found.calls[1].params[3]).toBe('helpdesk.tag')
+    expect(found.calls[1].params[4]).toBe('search_read')
+
+    const created = rpcReturning([1, [], 12])
+    const clientCreated = new OdooClient(config, created.rpc)
+
+    await clientCreated.authenticate()
+    await expect(clientCreated.findOrCreateTag('Site web')).resolves.toBe(12)
+    expect(created.calls[2].params[4]).toBe('create')
+
+    await expect(clientCreated.findOrCreateTag('Site web')).resolves.toBe(12)
+    expect(created.calls).toHaveLength(3)
+  })
 })
