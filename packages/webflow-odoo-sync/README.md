@@ -80,6 +80,10 @@ La fonction vérifie la signature HMAC (`x-webflow-signature`, fenêtre de 5 min
 
 Webflow ne distingue pas les domaines dans ses soumissions. Contournement : champ caché `Source` dans le formulaire, rempli en JS avec `location.hostname`. La variable `WEBFLOW_SOURCE_FILTER` liste les hostnames acceptés, séparés par des virgules. Vide, tout passe (défaut). Remplie, les soumissions sans `Source` ou hors liste sont ignorées dans le webhook comme dans le cron, comptées en `filtered`. Casse respectée : `Source` avec majuscule. Le champ porte le lien complet de la page (`location.host + location.pathname` ou `location.href`) : le filtre extrait le hostname avant comparaison, et la description du ticket affiche la ligne sous le label `Page :`. Activer le filtre après publication du champ caché, sinon les soumissions transitoires sans champ sont rejetées.
 
+## Champs custom Odoo
+
+Les tickets portent trois champs Studio (`x_webflow_submission_id`, `x_webflow_page`, `x_webflow_locale`). Sur une instance neuve, création automatisée : `ODOO_URL=... ODOO_DB=... ODOO_USERNAME=... ODOO_API_KEY=... node scripts/setup-odoo.mjs`. Nécessite un compte avec droits d'administration technique, distinct éventuellement du compte d'intégration. Idempotent, relançable sans risque.
+
 ## Exploitation
 
 Logs JSON, sans email/téléphone/message. Les erreurs 429 d'Odoo Online sont retentées avec backoff exponentiel, 4 essais maximum. Événements principaux : `sync.start`, `sync.ticket.created`, `sync.ticket.dry_run`, `sync.ticket.error`, `sync.end`.
