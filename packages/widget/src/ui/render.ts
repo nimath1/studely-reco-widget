@@ -27,11 +27,13 @@ export function fillField(root: HTMLElement, name: string, value: string): void 
 /**
  * Une citation ne mène que vers une page du site : https sur studely.com
  * ou l'un de ses sous-domaines — ex. support.studely.com (R10). Le bot
- * renvoie aussi ses formulaires HubSpot (share-eu1.hsforms.com) : ce
- * domaine est admis, le reste reste écarté.
+ * renvoie aussi ses formulaires HubSpot (share-eu1.hsforms.com) et, depuis
+ * la migration de la base de connaissances, ses articles publics Odoo
+ * (studely.odoo.com, host exact) : ces domaines sont admis, le reste
+ * reste écarté.
  * `endsWith('.…')` rejects look-alikes such as `evil-studely.com`.
  */
-const ALLOWED_HOSTS = ['studely.com', 'hsforms.com'] as const
+const ALLOWED_HOSTS = ['studely.com', 'hsforms.com', 'studely.odoo.com'] as const
 
 export function isAllowedUrl(url: string | undefined): boolean {
   if (!url) return false

@@ -47,6 +47,15 @@ describe('isAllowedUrl', () => {
     expect(isAllowedUrl('data:text/html,x')).toBe(false)
     expect(isAllowedUrl(undefined)).toBe(false)
   })
+
+  it('accepte les articles publics de la base Odoo de Studely', () => {
+    expect(isAllowedUrl('https://studely.odoo.com/knowledge/article/495')).toBe(true)
+    // eslint-disable-next-line sonarjs/no-clear-text-protocols -- negative fixture
+    expect(isAllowedUrl('http://studely.odoo.com/knowledge/article/495')).toBe(false)
+    expect(isAllowedUrl('https://odoo.com/')).toBe(false)
+    expect(isAllowedUrl('https://evil.odoo.com/')).toBe(false)
+    expect(isAllowedUrl('https://studely.odoo.com.evil.com/')).toBe(false)
+  })
 })
 
 describe('fillAssistantEntry', () => {
