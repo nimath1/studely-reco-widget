@@ -91,14 +91,14 @@ export const handlers = [
       case 'empty':
         return sse({ text: '', meta: { session_id: 'mock-session-1' } })
       case 'bad-url':
-        // Toutes les citations sortent de studely.com et le texte est vide :
+        // Toutes les citations sont en non-https et le texte est vide :
         // tout est écarté, le widget doit basculer en « empty ».
         return sse({
           text: '',
           meta: {
             session_id: 'mock-session-1',
             citations: [
-              { title: 'Hors domaine', url: 'https://example.com/hors-studely' },
+              { title: 'Non sécurisé', url: 'http://example.com/hors-https' },
               { title: 'Script', url: 'javascript:alert(1)' }
             ]
           }

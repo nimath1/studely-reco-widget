@@ -31,30 +31,23 @@ describe('fillField', () => {
 })
 
 describe('isAllowedUrl', () => {
-  it('n’accepte que https sur studely.com et ses sous-domaines', () => {
+  it('accepte tout host en https : la source API est de confiance (demande client)', () => {
     expect(isAllowedUrl('https://www.studely.com/p')).toBe(true)
-    expect(isAllowedUrl('https://studely.com/p')).toBe(true)
     expect(isAllowedUrl('https://support.studely.com/hc/fr/articles/1')).toBe(true)
-    expect(isAllowedUrl('https://api.studely.com')).toBe(true)
+    expect(isAllowedUrl('https://studely.odoo.com/knowledge/article/495')).toBe(true)
+    expect(isAllowedUrl('https://example.com/')).toBe(true)
+    expect(isAllowedUrl('https://evil-studely.com/')).toBe(true)
+  })
+
+  it('rejette tout ce qui n’est pas du https', () => {
     // eslint-disable-next-line sonarjs/no-clear-text-protocols -- negative fixture
     expect(isAllowedUrl('http://studely.com/p')).toBe(false)
     // eslint-disable-next-line sonarjs/no-clear-text-protocols -- negative fixture
-    expect(isAllowedUrl('http://support.studely.com/p')).toBe(false)
-    expect(isAllowedUrl('https://evil-studely.com/')).toBe(false)
-    expect(isAllowedUrl('https://studely.com.evil.com/')).toBe(false)
-    expect(isAllowedUrl('https://example.com/')).toBe(false)
+    expect(isAllowedUrl('http://studely.odoo.com/knowledge/article/495')).toBe(false)
     expect(isAllowedUrl('javascript:alert(1)')).toBe(false)
     expect(isAllowedUrl('data:text/html,x')).toBe(false)
+    expect(isAllowedUrl('not-a-url')).toBe(false)
     expect(isAllowedUrl(undefined)).toBe(false)
-  })
-
-  it('accepte les articles publics de la base Odoo de Studely', () => {
-    expect(isAllowedUrl('https://studely.odoo.com/knowledge/article/495')).toBe(true)
-    // eslint-disable-next-line sonarjs/no-clear-text-protocols -- negative fixture
-    expect(isAllowedUrl('http://studely.odoo.com/knowledge/article/495')).toBe(false)
-    expect(isAllowedUrl('https://odoo.com/')).toBe(false)
-    expect(isAllowedUrl('https://evil.odoo.com/')).toBe(false)
-    expect(isAllowedUrl('https://studely.odoo.com.evil.com/')).toBe(false)
   })
 })
 
@@ -65,18 +58,18 @@ describe('fillAssistantEntry', () => {
     expect(fillAssistantEntry(card(), 'Réponse', undefined)).toEqual({ pieces: 1, links: 0 })
   })
 
-  it('citations filtrées : seules restent les https studely.com, 5 max', () => {
+  it('citations retenues : tout https passe quel que soit le host, non-https écarté, 5 max', () => {
     const citations = [
       { title: 'A', url: 'https://www.studely.com/a' },
       { title: 'B', url: 'https://example.com/b' },
       { title: 'C', url: 'javascript:alert(1)' },
-      { title: 'D', url: 'https://studely.com/d' }
+      { title: 'D', url: 'https://studely.odoo.com/knowledge/article/495' }
     ]
     const entry = card()
     const result = fillAssistantEntry(entry, 'Texte', citations)
-    expect(result).toEqual({ pieces: 3, links: 2 })
+    expect(result).toEqual({ pieces: 4, links: 3 })
     const links = [...entry.querySelectorAll<HTMLAnchorElement>('[data-reco-field="links"] a')]
-    expect(links.map((l) => l.textContent)).toEqual(['A', 'D'])
+    expect(links.map((l) => l.textContent)).toEqual(['A', 'B', 'D'])
     expect(entry.querySelectorAll('[data-reco-field="links"] button')).toHaveLength(0)
   })
 
@@ -121,9 +114,9 @@ describe('fillAssistantEntry', () => {
     expect(link.rel).toBe('noopener')
   })
 
-  it('texte vide + toutes citations filtrées → 0 pièce', () => {
+  it('texte vide + toutes citations écartées → 0 pièce', () => {
     const entry = card()
-    expect(fillAssistantEntry(entry, '  ', [{ url: 'https://example.com/x' }])).toEqual({
+    expect(fillAssistantEntry(entry, '  ', [{ url: 'javascript:alert(1)' }])).toEqual({
       pieces: 0,
       links: 0
     })
@@ -197,7 +190,7 @@ describe('fillAssistantEntry', () => {
     expect(scope.textContent).toContain('<div class="x">&amp;</div>')
   })
 
-  it('links: https studely.com clickable, everything else stays text', () => {
+  it('links: any https host clickable, non-https stays text', () => {
     const entry = card()
     fillAssistantEntry(
       entry,
@@ -207,18 +200,22 @@ describe('fillAssistantEntry', () => {
         '[data](data:text/html,x)',
         '[http](http://studely.com/p)',
         '[ext](https://example.com/)',
-        '[sub](https://studely.com.evil.com/)',
+        '[sub](https://studely.odoo.com/knowledge/article/495)',
         '[enc](&#106;avascript:alert(1))'
       ].join(' '),
       undefined
     )
     const links = [...body(entry).querySelectorAll<HTMLAnchorElement>('a')]
-    expect(links).toHaveLength(1)
-    expect(links[0]!.href).toBe('https://www.studely.com/p')
+    expect(links).toHaveLength(3)
+    expect(links.map((l) => l.href)).toEqual([
+      'https://www.studely.com/p',
+      'https://example.com/',
+      'https://studely.odoo.com/knowledge/article/495'
+    ])
     expect(links[0]!.target).toBe('_blank')
     expect(links[0]!.rel).toBe('noopener')
     const text = body(entry).textContent!
-    for (const label of ['js', 'data', 'http', 'ext', 'sub', 'enc']) expect(text).toContain(label)
+    for (const label of ['js', 'data', 'http', 'enc']) expect(text).toContain(label)
   })
 
   it('raw HTML (script/img/svg, handlers) stays inert literal text', () => {

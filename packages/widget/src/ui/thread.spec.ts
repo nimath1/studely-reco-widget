@@ -33,7 +33,7 @@ describe('appendUser / appendAssistant', () => {
     expect(entry.querySelector('b')).toBeNull()
   })
 
-  it('bulle assistant : texte + citations studely.com', () => {
+  it('bulle assistant : texte + citations https, non-https écartée', () => {
     const { links } = appendAssistant(
       el,
       {
@@ -41,16 +41,18 @@ describe('appendUser / appendAssistant', () => {
         meta: {
           citations: [
             { title: 'Lyon', url: 'https://www.studely.com/lyon' },
-            { title: 'Hors site', url: 'https://example.com/x' }
+            { title: 'Odoo', url: 'https://studely.odoo.com/knowledge/article/495' },
+            { title: 'Script', url: 'javascript:alert(1)' }
           ]
         }
       },
       t
     )
-    expect(links).toBe(1)
+    expect(links).toBe(2)
     const entry = entries().at(-1)!
     expect(entry.dataset.recoMsg).toBe('assistant')
-    expect(entry.querySelector('[data-reco-field="links"] a')!.textContent).toBe('Lyon')
+    const anchors = [...entry.querySelectorAll<HTMLAnchorElement>('[data-reco-field="links"] a')]
+    expect(anchors.map((a) => a.textContent)).toEqual(['Lyon', 'Odoo'])
   })
 
   it('seules les citations retenues sont affichées, pas toutes les sources', () => {

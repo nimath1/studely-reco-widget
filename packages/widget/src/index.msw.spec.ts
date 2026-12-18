@@ -141,7 +141,7 @@ describe('parcours complet contre le mock MSW', () => {
     }
   )
 
-  it('bad-url : citations hors studely.com et texte vide → bulle « aucun parcours »', async () => {
+  it('bad-url : citations non-https et texte vide → bulle « aucun parcours »', async () => {
     const el = mount('bad-url')
     await play(el)
     await waitReply(el)

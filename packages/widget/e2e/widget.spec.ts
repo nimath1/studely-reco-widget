@@ -92,7 +92,7 @@ test.describe('parcours widget (mock MSW)', () => {
     await expect(thread(page).locator('[data-reco-msg="user"]')).toHaveCount(1)
   })
 
-  test('bad-url : citations hors studely.com écartées, repli conseiller', async ({ page }) => {
+  test('bad-url : citations non-https écartées, repli conseiller', async ({ page }) => {
     await open(page, 'bad-url')
     await ask(page)
     const reply = thread(page).locator('[data-reco-msg="assistant"]').nth(1)

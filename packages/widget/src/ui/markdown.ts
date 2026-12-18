@@ -3,7 +3,7 @@
  * then DOM construction via createElement/createTextNode — no API data
  * ever reaches an HTML parser and raw HTML stays literal text (§7.4).
  * Links become clickable anchors only when the given predicate accepts
- * the URL (same rule as citations, R10).
+ * the URL (same rule as citations).
  */
 import { Lexer } from 'marked'
 import type { Token, Tokens } from 'marked'

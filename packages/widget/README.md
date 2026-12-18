@@ -127,8 +127,9 @@ R12) et un avertissement `[studely-reco]` est émis en console.
   `data-reco-body` ; les entrées `data-reco-msg="user|assistant"` sont
   clonées depuis les templates — bulle utilisateur à droite, bulle
   assistant avec texte, citations (liens `data-reco-field="links"`
-  filtrés https studely.com, R10) et actions (CTA « Parler à un
-  conseiller » sur `out_of_scope`/`handoff_proposed`).
+  en https, tout host admis : la source API est de confiance, demande
+  client) et actions (CTA « Parler à un conseiller » sur
+  `out_of_scope`/`handoff_proposed`).
 - Transitoires persistants : `data-reco-pending` (squelette + bouton
   `data-reco-action="stop"`) et `data-reco-error` (carte + `retry` +
   lien `advisor`), basculés par `hidden` en pied de fil.
