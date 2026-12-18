@@ -28,6 +28,11 @@ describe('fillField', () => {
     fillField(cta, 'label', 'Conseiller')
     expect(cta.textContent).toContain('Conseiller')
   })
+
+  it('champ absent → no-op silencieuse', () => {
+    const card = cloneTemplate(el, 'msg-assistant')!
+    expect(() => fillField(card, 'inconnu', 'x')).not.toThrow()
+  })
 })
 
 describe('isAllowedUrl', () => {
@@ -120,6 +125,28 @@ describe('fillAssistantEntry', () => {
       pieces: 0,
       links: 0
     })
+  })
+
+  it('citation sans url ni source_url → écartée', () => {
+    const entry = card()
+    const result = fillAssistantEntry(entry, 'Texte', [
+      { title: 'Sans lien' },
+      { title: 'Avec lien', url: 'https://www.studely.com/a' }
+    ])
+    expect(result).toEqual({ pieces: 2, links: 1 })
+    const links = [...entry.querySelectorAll<HTMLAnchorElement>('[data-reco-field="links"] a')]
+    expect(links.map((l) => l.textContent)).toEqual(['Avec lien'])
+  })
+
+  it('cases à cocher markdown → coches textuelles, pas de checkbox interactive', () => {
+    const entry = card()
+    fillAssistantEntry(entry, '- [ ] à faire\n- [x] fait', undefined)
+    const scope = entry.querySelector('[data-reco-field="text"]')!
+    const items = [...scope.querySelectorAll('li')]
+    expect(items).toHaveLength(2)
+    expect(items[0]!.textContent).toContain('☐')
+    expect(items[1]!.textContent).toContain('☑')
+    expect(scope.querySelectorAll('input')).toHaveLength(0)
   })
 
   const body = (entry: HTMLElement) => entry.querySelector('[data-reco-field="text"]')!
