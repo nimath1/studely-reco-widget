@@ -25,24 +25,15 @@ export function fillField(root: HTMLElement, name: string, value: string): void 
 }
 
 /**
- * Une citation ne mène que vers une page du site : https sur studely.com
- * ou l'un de ses sous-domaines — ex. support.studely.com (R10). Le bot
- * renvoie aussi ses formulaires HubSpot (share-eu1.hsforms.com) et, depuis
- * la migration de la base de connaissances, ses articles publics Odoo
- * (studely.odoo.com, host exact) : ces domaines sont admis, le reste
- * reste écarté.
- * `endsWith('.…')` rejects look-alikes such as `evil-studely.com`.
+ * Tout lien https est admis, quel que soit le host : demande client, la
+ * source API est de confiance et la base de connaissances migre (Odoo).
+ * Seul le protocole filtre encore : `javascript:`, `data:` et le http
+ * en clair restent écartés.
  */
-const ALLOWED_HOSTS = ['studely.com', 'hsforms.com', 'studely.odoo.com'] as const
-
 export function isAllowedUrl(url: string | undefined): boolean {
   if (!url) return false
   try {
-    const parsed = new URL(url)
-    if (parsed.protocol !== 'https:') return false
-    return ALLOWED_HOSTS.some(
-      (host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`)
-    )
+    return new URL(url).protocol === 'https:'
   } catch {
     return false
   }
@@ -93,7 +84,7 @@ function stripCitationMarkers(text: string): string {
 
 /**
  * Builds one citation entry: a link pill with the source title that opens
- * the page in a new tab (the URL already passed the R10 filter). No title
+ * the page in a new tab (the URL already passed the https check). No title
  * → the URL itself is the label.
  */
 function citationEntry(c: { citation: ChatCitation; href: string }): HTMLAnchorElement {
@@ -108,7 +99,7 @@ function citationEntry(c: { citation: ChatCitation; href: string }): HTMLAnchorE
 /**
  * Remplit une entrée assistant (`msg-assistant`) : Markdown rendered as
  * createElement-built DOM nodes (never reparsed HTML, §7.4) + citation
- * links — filtered like cards (https studely.com only, R10).
+ * links — tout https accepté, le reste écarté.
  * `pieces` = texte + liens affichés ; `links` = citations retenues.
  */
 export function fillAssistantEntry(
